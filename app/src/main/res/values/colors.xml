@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!--
+      Must match CapAskColors.background (CapAskTheme.kt). The window is edge-to-edge, so
+      anything the system shows behind the app uses this colour; a mismatch shows up as a
+      visible band or "shadow" under the status bar.
+    -->
+    <color name="app_background">#F2F3F5</color>
+    <!-- Light aurora base for Android 12+ launch splash, even in dark mode. -->
+    <color name="splash_system_background">#EAF1FF</color>
+</resources>

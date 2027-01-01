@@ -1,0 +1,18 @@
+<resources>
+    <!--
+      Edge-to-edge is enforced from Android 15 for targetSdk 35+, so the window background and
+      both system bars are transparent and the Compose background paints the whole screen.
+      windowLightStatusBar/LightNavigationBar matter: without them the ROM adds a dark
+      contrast scrim which reads as a shadow band over the app's gradient.
+    -->
+    <style name="Theme.CapAsk4UI.Base" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/app_background</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowLightNavigationBar">true</item>
+        <item name="android:windowLayoutInDisplayCutoutMode">shortEdges</item>
+    </style>
+
+    <style name="Theme.CapAsk4UI" parent="Theme.CapAsk4UI.Base" />
+</resources>

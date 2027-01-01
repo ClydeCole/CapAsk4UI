@@ -1,0 +1,10 @@
+<resources>
+    <!--
+      Android 12+ shows its platform splash before the Compose aurora splash. Use the same
+      light background colour even in dark mode so the launch does not flash dark first.
+    -->
+    <style name="Theme.CapAsk4UI" parent="Theme.CapAsk4UI.Base">
+        <item name="android:windowSplashScreenBackground">@color/splash_system_background</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/ic_launcher</item>
+    </style>
+</resources>
