@@ -406,9 +406,20 @@ class MainActivity : ComponentActivity() {
                                     },
                                     onOpenUpdatePrompt = { manifest ->
                                         if (updateState == null) {
-                                            updateState = UpdateManager.UpdateState.Idle(
-                                                manifest,
-                                            )
+                                            updateScope.launch {
+                                                val pending = UpdateManager.reconcile(
+                                                    applicationContext,
+                                                )
+                                                if (updateState != null) return@launch
+                                                updateState = if (
+                                                    pending != null &&
+                                                    pending.matches(manifest)
+                                                ) {
+                                                    UpdateManager.UpdateState.Ready(pending)
+                                                } else {
+                                                    UpdateManager.UpdateState.Idle(manifest)
+                                                }
+                                            }
                                         }
                                     },
                                     onBack = { backFromPanel() },
@@ -619,6 +630,12 @@ class MainActivity : ComponentActivity() {
     ): Boolean = this is UpdateManager.UpdateState.Idle &&
         prefs.autoBackground &&
         manifest.updateLevel != UpdateLevel.FORCE
+
+    /** 已驗證的待安裝 APK 是否與 [manifest] 是同一個版本。 */
+    private fun UpdateManager.PendingUpdate.matches(manifest: UpdateManifest): Boolean =
+        this.manifest.versionCode == manifest.versionCode &&
+            this.manifest.sha256 == manifest.sha256 &&
+            this.manifest.sizeBytes == manifest.sizeBytes
 
     private fun screenTarget(): Screen = when {
         !onboardingDone -> Screen.Onboarding
