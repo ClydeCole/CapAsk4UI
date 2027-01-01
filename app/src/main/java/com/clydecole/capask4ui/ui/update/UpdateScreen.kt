@@ -55,6 +55,7 @@ import com.clydecole.capask4ui.ui.CardDivider
 import com.clydecole.capask4ui.ui.CircleButtonSize
 import com.clydecole.capask4ui.ui.LocalCapAskColors
 import com.clydecole.capask4ui.ui.MotionToggle
+import com.clydecole.capask4ui.ui.PrimaryButton
 import com.clydecole.capask4ui.ui.ReleaseNotesContent
 import com.clydecole.capask4ui.ui.SecondaryButton
 import com.clydecole.capask4ui.ui.SectionCard
@@ -63,6 +64,7 @@ import com.clydecole.capask4ui.ui.noRippleClickable
 import com.clydecole.capask4ui.update.ReleaseNotes
 import com.clydecole.capask4ui.update.UpdateCheckResult
 import com.clydecole.capask4ui.update.UpdateChecker
+import com.clydecole.capask4ui.update.UpdateManifest
 import com.clydecole.capask4ui.update.UpdateStore
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -75,20 +77,25 @@ private val UpdateBackInset = 16.dp + CircleButtonSize + 16.dp
 private const val ReleasePageUrl = "https://github.com/ClydeCole/CapAsk4UI/releases"
 
 /** What the 更新 panel shows on its 檢查狀態 row. */
-sealed interface UpdateCheckStatus {
+internal sealed interface UpdateCheckStatus {
     data object Checking : UpdateCheckStatus
     data object UpToDate : UpdateCheckStatus
     data object Failed : UpdateCheckStatus
-    data class Available(val versionName: String) : UpdateCheckStatus
+    data class Available(val manifest: UpdateManifest) : UpdateCheckStatus
 }
 
 /**
  * `更新` panel: a full-screen sibling of 設定, opened from the settings entry and rendered by
  * `MainActivity` with the same floating 返回 circle. [autoCheckStatus] is the startup check's
- * result; the 檢查更新 button runs a manual check that only updates the status row for now.
+ * result; 檢查更新 runs a manual check, and once a new version is found the button turns into
+ * 立即更新 which asks `MainActivity` to open the existing update prompt ([onOpenUpdatePrompt]).
  */
 @Composable
-fun UpdateScreen(autoCheckStatus: UpdateCheckStatus, onBack: () -> Unit) {
+internal fun UpdateScreen(
+    autoCheckStatus: UpdateCheckStatus,
+    onOpenUpdatePrompt: (UpdateManifest) -> Unit,
+    onBack: () -> Unit,
+) {
     BackHandler(onBack = onBack)
 
     CapAskTheme {
@@ -149,38 +156,45 @@ fun UpdateScreen(autoCheckStatus: UpdateCheckStatus, onBack: () -> Unit) {
                                     stringResource(R.string.update_status_failed)
                                 is UpdateCheckStatus.Available -> stringResource(
                                     R.string.update_status_available,
-                                    checkStatus.versionName,
+                                    checkStatus.manifest.versionName,
                                 )
                             },
                             emphasizeValue = checkStatus is UpdateCheckStatus.Available,
                         )
                         Spacer(modifier = Modifier.height(12.dp))
-                        SecondaryButton(
-                            text = stringResource(R.string.update_action_check),
-                            onClick = {
-                                if (checking) return@SecondaryButton
-                                checking = true
-                                manualStatus = UpdateCheckStatus.Checking
-                                scope.launch {
-                                    val result = withContext(Dispatchers.IO) {
-                                        UpdateChecker.fetch(context)
+                        val availableManifest =
+                            (checkStatus as? UpdateCheckStatus.Available)?.manifest
+                        if (availableManifest != null) {
+                            PrimaryButton(
+                                text = stringResource(R.string.update_action_install),
+                                onClick = { onOpenUpdatePrompt(availableManifest) },
+                            )
+                        } else {
+                            SecondaryButton(
+                                text = stringResource(R.string.update_action_check),
+                                onClick = {
+                                    if (checking) return@SecondaryButton
+                                    checking = true
+                                    manualStatus = UpdateCheckStatus.Checking
+                                    scope.launch {
+                                        val result = withContext(Dispatchers.IO) {
+                                            UpdateChecker.fetch(context)
+                                        }
+                                        manualStatus = when (result) {
+                                            is UpdateCheckResult.UpdateAvailable ->
+                                                UpdateCheckStatus.Available(result.manifest)
+                                            is UpdateCheckResult.UpToDate ->
+                                                UpdateCheckStatus.UpToDate
+                                            is UpdateCheckResult.Failed,
+                                            UpdateCheckResult.NotConfigured ->
+                                                UpdateCheckStatus.Failed
+                                        }
+                                        checking = false
                                     }
-                                    manualStatus = when (result) {
-                                        is UpdateCheckResult.UpdateAvailable ->
-                                            UpdateCheckStatus.Available(
-                                                result.manifest.versionName,
-                                            )
-                                        is UpdateCheckResult.UpToDate ->
-                                            UpdateCheckStatus.UpToDate
-                                        is UpdateCheckResult.Failed,
-                                        UpdateCheckResult.NotConfigured ->
-                                            UpdateCheckStatus.Failed
-                                    }
-                                    checking = false
-                                }
-                            },
-                            enabled = !checking,
-                        )
+                                },
+                                enabled = !checking,
+                            )
+                        }
                     }
 
                     SectionCard(title = stringResource(R.string.update_preferences_title)) {

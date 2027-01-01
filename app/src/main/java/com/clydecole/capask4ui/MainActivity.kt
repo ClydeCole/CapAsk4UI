@@ -368,10 +368,17 @@ class MainActivity : ComponentActivity() {
                                 UpdateScreen(
                                     autoCheckStatus = when {
                                         state != null -> UpdateCheckStatus.Available(
-                                            state.manifest.versionName,
+                                            state.manifest,
                                         )
                                         !startupCheckDone -> UpdateCheckStatus.Checking
                                         else -> UpdateCheckStatus.UpToDate
+                                    },
+                                    onOpenUpdatePrompt = { manifest ->
+                                        if (updateState == null) {
+                                            updateState = UpdateManager.UpdateState.Idle(
+                                                manifest,
+                                            )
+                                        }
                                     },
                                     onBack = { backFromPanel() },
                                 )
