@@ -93,6 +93,7 @@
     <string name="theme_color_default">Standard</string>
     <string name="theme_color_blue">Blau</string>
     <string name="settings_logs">Protokolle</string>
+    <string name="settings_update">Update</string>
     <string name="refresh_rate_info">Aktuell %1$s Hz | Verfügbar %2$s</string>
     <string name="settings_reset_button">Auf Standard zurücksetzen</string>
     <string name="settings_reset_subtitle">Gespeicherte Einstellungen löschen und auf Werkseinstellungen zurücksetzen</string>
@@ -203,6 +204,7 @@
     <string name="capture_error_code">System konnte keinen Screenshot erstellen (Fehler %1$d).</string>
 
     <!-- Update -->
+    <string name="update_page_title">Update</string>
     <string name="update_dialog_ready">Die neue Version wurde heruntergeladen und geprüft. Tippen Sie auf „Jetzt installieren“, um fortzufahren.</string>
     <string name="update_action_later">Später</string>
     <string name="update_action_install">Jetzt aktualisieren</string>

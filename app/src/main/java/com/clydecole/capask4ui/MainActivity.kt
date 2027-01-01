@@ -72,6 +72,7 @@ import com.clydecole.capask4ui.ui.logs.LogsPage
 import com.clydecole.capask4ui.ui.logs.LogsScreen
 import com.clydecole.capask4ui.ui.onboarding.OnboardingScreen
 import com.clydecole.capask4ui.ui.settings.SettingsScreen
+import com.clydecole.capask4ui.ui.update.UpdateScreen
 import com.clydecole.capask4ui.update.UpdateLevel
 import com.clydecole.capask4ui.update.UpdateManager
 import com.clydecole.capask4ui.update.UpdateManifest
@@ -93,6 +94,9 @@ class MainActivity : ComponentActivity() {
     /** The 日誌 panel is a child of 設定; `showSettings` stays true underneath it. */
     private var showLogs by mutableStateOf(false)
     private var logsPage by mutableStateOf(LogsPage.Home)
+
+    /** The 更新 panel is a child of 設定; `showSettings` stays true underneath it. */
+    private var showUpdate by mutableStateOf(false)
 
     /** Bumped on every resume so the screen can reset its own transient UI state. */
     private var resumeSignal by mutableStateOf(0)
@@ -314,6 +318,7 @@ class MainActivity : ComponentActivity() {
                                     logsPage = LogsPage.Home
                                     showLogs = true
                                 },
+                                onOpenUpdate = { showUpdate = true },
                                 // Auto-save: every keystroke and every tap lands here. The API key is
                                 // encrypted before it is written; the rest is cheap SharedPreferences.
                                 onDraftChange = { draft ->
@@ -354,6 +359,10 @@ class MainActivity : ComponentActivity() {
                             Screen.Logs -> LogsScreen(
                                 page = logsPage,
                                 onOpenList = { logsPage = LogsPage.List },
+                                onBack = { backFromPanel() },
+                            )
+
+                            Screen.Update -> UpdateScreen(
                                 onBack = { backFromPanel() },
                             )
 
@@ -497,7 +506,8 @@ class MainActivity : ComponentActivity() {
                             visible = importantDismissible ||
                                 (!splashVisible && state == null && (
                                     screenTarget() == Screen.Settings ||
-                                        screenTarget() == Screen.Logs
+                                        screenTarget() == Screen.Logs ||
+                                        screenTarget() == Screen.Update
                                     )),
                             onClick = {
                                 if (importantDismissible) {
@@ -538,6 +548,7 @@ class MainActivity : ComponentActivity() {
     private fun screenTarget(): Screen = when {
         !onboardingDone -> Screen.Onboarding
         showLogs -> Screen.Logs
+        showUpdate -> Screen.Update
         showSettings -> Screen.Settings
         else -> Screen.Main
     }
@@ -549,6 +560,7 @@ class MainActivity : ComponentActivity() {
                 LogsPage.Home -> showLogs = false
                 LogsPage.List -> logsPage = LogsPage.Home
             }
+            Screen.Update -> showUpdate = false
             Screen.Settings -> showSettings = false
             else -> Unit
         }
@@ -581,7 +593,7 @@ class MainActivity : ComponentActivity() {
             target == Screen.Onboarding ->
                 fadeIn(tween(FadeMillis)) togetherWith fadeOut(tween(ExitMillis))
             // Returning from 日誌 to 設定: 設定 was underneath all along, so do not slide it in.
-            target == Screen.Settings && initial == Screen.Logs ->
+            target == Screen.Settings && (initial == Screen.Logs || initial == Screen.Update) ->
                 EnterTransition.None togetherWith exit
             // Returning to the main screen: it must already be fully opaque, otherwise the
             // sliding panel would uncover a half-transparent page (a grey flash) instead of it.
@@ -632,7 +644,7 @@ class MainActivity : ComponentActivity() {
         }
     }
 
-    private enum class Screen { Onboarding, Settings, Logs, Main }
+    private enum class Screen { Onboarding, Settings, Logs, Update, Main }
 
     /**
      * Full-bleed window: transparent system bars, and status/navigation icons switched to the

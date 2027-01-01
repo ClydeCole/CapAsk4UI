@@ -93,6 +93,7 @@
     <string name="theme_color_default">Default</string>
     <string name="theme_color_blue">Blue</string>
     <string name="settings_logs">Logs</string>
+    <string name="settings_update">Update</string>
     <string name="refresh_rate_info">Current %1$s Hz | Available %2$s</string>
     <string name="settings_reset_button">Reset to defaults</string>
     <string name="settings_reset_subtitle">Clear saved settings and restore factory defaults</string>
@@ -203,6 +204,7 @@
     <string name="capture_error_code">The system failed to take a screenshot (error %1$d).</string>
 
     <!-- Update -->
+    <string name="update_page_title">Update</string>
     <string name="update_dialog_ready">The new version has been downloaded and verified. Tap “Install now” to continue.</string>
     <string name="update_action_later">Later</string>
     <string name="update_action_install">Update now</string>

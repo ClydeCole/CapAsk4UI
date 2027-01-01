@@ -93,6 +93,7 @@
     <string name="theme_color_default">預設</string>
     <string name="theme_color_blue">藍色</string>
     <string name="settings_logs">日誌記錄</string>
+    <string name="settings_update">更新</string>
     <string name="refresh_rate_info">目前 %1$s Hz｜可選 %2$s</string>
     <string name="settings_reset_button">恢復預設值</string>
     <string name="settings_reset_subtitle">清除已儲存的設定並還原為出廠狀態</string>
@@ -203,6 +204,7 @@
     <string name="capture_error_code">系統截圖失敗（錯誤 %1$d）。</string>
 
     <!-- Update -->
+    <string name="update_page_title">更新</string>
     <string name="update_dialog_ready">新版本已下載並驗證完成，請按「立即安裝」。</string>
     <string name="update_action_later">稍後</string>
     <string name="update_action_install">立即更新</string>

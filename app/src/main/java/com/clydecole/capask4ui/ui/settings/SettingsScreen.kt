@@ -120,6 +120,8 @@ fun SettingsScreen(
     onBack: () -> Unit,
     /** Opens the full-screen 日誌 panel; the back circle there returns to this page. */
     onOpenLogs: () -> Unit,
+    /** Opens the full-screen 更新 panel; the back circle there returns to this page. */
+    onOpenUpdate: () -> Unit,
     /** The only commit path: called with the whole screen state on every edit. */
     onDraftChange: (SettingsDraft) -> Unit,
     onReset: () -> Unit,
@@ -350,6 +352,12 @@ fun SettingsScreen(
                     }
 
                     SettingsGroup(title = stringResource(R.string.settings_group_system)) {
+                        SettingsEntryRow(
+                            iconRes = R.drawable.ic_download,
+                            label = stringResource(R.string.settings_update),
+                            onClick = onOpenUpdate,
+                        )
+                        CardDivider()
                         SettingsEntryRow(
                             iconRes = R.drawable.ic_document,
                             label = stringResource(R.string.settings_logs),
