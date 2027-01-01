@@ -1,5 +1,7 @@
 package com.clydecole.capask4ui.ui.update
 
+    import android.content.Intent
+import android.net.Uri
 import androidx.activity.compose.BackHandler
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.background
@@ -63,6 +65,9 @@ import kotlinx.coroutines.withContext
 
 /** Same top inset as 設定 / 日誌: the floating back circle lives above the content. */
 private val UpdateBackInset = 16.dp + CircleButtonSize + 16.dp
+
+/** GitHub Releases page opened by 前往發布頁面. */
+private const val ReleasePageUrl = "https://github.com/ClydeCole/CapAsk4UI/releases"
 
 /** What the 更新 panel shows on its 檢查狀態 row. */
 sealed interface UpdateCheckStatus {
@@ -217,7 +222,13 @@ fun UpdateScreen(autoCheckStatus: UpdateCheckStatus, onBack: () -> Unit) {
                             iconTint = colors.onControl,
                             title = stringResource(R.string.update_release_title),
                             subtitle = stringResource(R.string.update_release_subtitle),
-                            onClick = {},
+                            onClick = {
+                                runCatching {
+                                    context.startActivity(
+                                        Intent(Intent.ACTION_VIEW, Uri.parse(ReleasePageUrl)),
+                                    )
+                                }
+                            },
                         )
                     }
                 }
