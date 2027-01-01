@@ -40,6 +40,9 @@ object SettingsStore {
     private const val KEY_TRIGGER_VIBRATION_MS = "trigger_vibration_ms"
     private const val KEY_VIBRATE_ON_NOTIFICATION = "vibrate_on_notification"
     private const val KEY_NOTIFICATION_VIBRATION_MS = "notification_vibration_ms"
+    private const val KEY_UPDATE_AUTO_BACKGROUND = "update_auto_background"
+    private const val KEY_UPDATE_ACCEPT_NORMAL = "update_accept_normal"
+    private const val KEY_UPDATE_ACCEPT_IMPORTANT = "update_accept_important"
     private const val KEY_ONBOARDED = "onboarding_done"
     private const val KEY_BANNER_CONFIRMED = "notification_banner_confirmed"
     private const val KEY_LICENSE_ACCEPTED = "mit_license_accepted"
@@ -260,6 +263,44 @@ object SettingsStore {
     }
 
     /**
+     * Update preferences, set on the 更新 panel: whether new versions download in the
+     * background automatically, and which prompt levels the user is willing to receive.
+     */
+    data class UpdatePreferences(
+        val autoBackground: Boolean = DefaultSettings.updateAutoBackground,
+        val acceptNormal: Boolean = DefaultSettings.updateAcceptNormal,
+        val acceptImportant: Boolean = DefaultSettings.updateAcceptImportant,
+    )
+
+    val updatePreferences: UpdatePreferences
+        get() {
+            val prefs = sharedPrefs()
+            val defaults = DefaultSettings
+            return UpdatePreferences(
+                autoBackground = prefs?.getBoolean(
+                    KEY_UPDATE_AUTO_BACKGROUND,
+                    defaults.updateAutoBackground,
+                ) ?: defaults.updateAutoBackground,
+                acceptNormal = prefs?.getBoolean(
+                    KEY_UPDATE_ACCEPT_NORMAL,
+                    defaults.updateAcceptNormal,
+                ) ?: defaults.updateAcceptNormal,
+                acceptImportant = prefs?.getBoolean(
+                    KEY_UPDATE_ACCEPT_IMPORTANT,
+                    defaults.updateAcceptImportant,
+                ) ?: defaults.updateAcceptImportant,
+            )
+        }
+
+    fun saveUpdatePreferences(preferences: UpdatePreferences) {
+        sharedPrefs()?.edit {
+            putBoolean(KEY_UPDATE_AUTO_BACKGROUND, preferences.autoBackground)
+            putBoolean(KEY_UPDATE_ACCEPT_NORMAL, preferences.acceptNormal)
+            putBoolean(KEY_UPDATE_ACCEPT_IMPORTANT, preferences.acceptImportant)
+        }
+    }
+
+    /**
      * Volume-key bindings, set on the 按鍵綁定 card.
      *
      * Read on every key event by [com.clydecole.capask4ui.service.CapAskAccessibilityService],
@@ -363,7 +404,8 @@ object SettingsStore {
 
     /**
      * Drops every saved value so the build-time defaults from [DefaultSettings] apply again:
-     * AI values, haptics, the refresh rate, the UI scale, the UI language and the key bindings.
+     * AI values, haptics, the refresh rate, the UI scale, the UI language, update preferences
+     * and the key bindings.
      * The onboarding flag is kept on purpose — resetting settings must not replay the first-run
      * tutorial.
      */
@@ -384,6 +426,9 @@ object SettingsStore {
             remove(KEY_UI_SCALE)
             remove(KEY_UI_LANGUAGE)
             remove(KEY_THEME_COLOR)
+            remove(KEY_UPDATE_AUTO_BACKGROUND)
+            remove(KEY_UPDATE_ACCEPT_NORMAL)
+            remove(KEY_UPDATE_ACCEPT_IMPORTANT)
             GESTURE_KEYS.forEach { prefix ->
                 remove("${prefix}_enabled")
                 remove("${prefix}_action")

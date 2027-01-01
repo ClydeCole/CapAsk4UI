@@ -44,6 +44,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.clydecole.capask4ui.BuildConfig
 import com.clydecole.capask4ui.R
+import com.clydecole.capask4ui.config.SettingsStore
 import com.clydecole.capask4ui.ui.CapAskTheme
 import com.clydecole.capask4ui.ui.CardDivider
 import com.clydecole.capask4ui.ui.CircleButtonSize
@@ -67,9 +68,7 @@ fun UpdateScreen(onBack: () -> Unit) {
 
     CapAskTheme {
         val colors = LocalCapAskColors.current
-        var autoBackground by remember { mutableStateOf(true) }
-        var acceptNormal by remember { mutableStateOf(true) }
-        var acceptImportant by remember { mutableStateOf(true) }
+        var updatePrefs by remember { mutableStateOf(SettingsStore.updatePreferences) }
 
         Surface(modifier = Modifier.fillMaxSize(), color = colors.background) {
             Box(
@@ -119,20 +118,29 @@ fun UpdateScreen(onBack: () -> Unit) {
                     SectionCard(title = stringResource(R.string.update_preferences_title)) {
                         UpdatePreferenceRow(
                             label = stringResource(R.string.update_pref_auto_background),
-                            checked = autoBackground,
-                            onCheckedChange = { autoBackground = it },
+                            checked = updatePrefs.autoBackground,
+                            onCheckedChange = { checked ->
+                                updatePrefs = updatePrefs.copy(autoBackground = checked)
+                                SettingsStore.saveUpdatePreferences(updatePrefs)
+                            },
                         )
                         CardDivider()
                         UpdatePreferenceRow(
                             label = stringResource(R.string.update_pref_accept_normal),
-                            checked = acceptNormal,
-                            onCheckedChange = { acceptNormal = it },
+                            checked = updatePrefs.acceptNormal,
+                            onCheckedChange = { checked ->
+                                updatePrefs = updatePrefs.copy(acceptNormal = checked)
+                                SettingsStore.saveUpdatePreferences(updatePrefs)
+                            },
                         )
                         CardDivider()
                         UpdatePreferenceRow(
                             label = stringResource(R.string.update_pref_accept_important),
-                            checked = acceptImportant,
-                            onCheckedChange = { acceptImportant = it },
+                            checked = updatePrefs.acceptImportant,
+                            onCheckedChange = { checked ->
+                                updatePrefs = updatePrefs.copy(acceptImportant = checked)
+                                SettingsStore.saveUpdatePreferences(updatePrefs)
+                            },
                         )
                     }
 

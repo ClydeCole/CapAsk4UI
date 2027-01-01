@@ -45,6 +45,15 @@ object DefaultSettings {
     /** 收到通知震動時長（毫秒，10–300）。 */
     val notificationMillis: Int = BuildConfig.DEFAULT_NOTIFICATION_VIBRATION_MS
 
+    /** 自動背景更新：抓到新版本時在背景下載。 */
+    val updateAutoBackground: Boolean = true
+
+    /** 接受一般更新（updateLevel = 0）。 */
+    val updateAcceptNormal: Boolean = true
+
+    /** 接受重要更新（updateLevel = 1）。 */
+    val updateAcceptImportant: Boolean = true
+
     /** 短按音量+：預設綁定（可選 OFF / XML / SCREENSHOT / NONE）。 */
     val shortUp: KeyBinding = parseKeyBinding(
         BuildConfig.DEFAULT_KEY_SHORT_UP,
