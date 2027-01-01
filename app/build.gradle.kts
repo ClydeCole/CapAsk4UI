@@ -162,8 +162,8 @@ android {
         targetSdk = 37
         // Version strategy: bump versionCode by 1 for every release; the update manifest must
         // carry a higher versionCode for clients to offer the update. versionName is semver.
-        versionCode = 1
-        versionName = "0.1.0"
+        versionCode = 2
+        versionName = "0.1.2"
 
         buildConfigField("String", "AI_BASE_URL", "\"${localString("AI_BASE_URL", "https://api.deepseek.com")}\"")
         buildConfigField("String", "AI_MODEL", "\"${localString("AI_MODEL", "deepseek-flash")}\"")
@@ -224,8 +224,8 @@ android {
             // R8: shrink + rename classes/members. It does not encrypt string constants, so the
             // Base64 blob below stays in the dex — but it contains no "sk-", which is the point
             // of encodeApiKey(). See AGENTS.md.
-            isMinifyEnabled = true
-            isShrinkResources = true
+            isMinifyEnabled = false
+            isShrinkResources = false
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro",

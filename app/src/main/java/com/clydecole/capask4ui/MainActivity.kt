@@ -77,6 +77,7 @@ import com.clydecole.capask4ui.ui.update.UpdateScreen
 import com.clydecole.capask4ui.update.UpdateLevel
 import com.clydecole.capask4ui.update.UpdateManager
 import com.clydecole.capask4ui.update.UpdateManifest
+import com.clydecole.capask4ui.update.UpdateStore
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 
@@ -382,11 +383,18 @@ class MainActivity : ComponentActivity() {
 
                             Screen.Update -> {
                                 val state = updateState
+                                // updateState is cleared once a prompt is dismissed, so fall back
+                                // to the last fetched remote manifest to tell whether a newer
+                                // version is still available.
+                                val lastManifest = UpdateStore.lastManifest(applicationContext)
                                 UpdateScreen(
                                     autoCheckStatus = when {
                                         state != null -> UpdateCheckStatus.Available(
                                             state.manifest,
                                         )
+                                        lastManifest != null &&
+                                            lastManifest.versionCode > BuildConfig.VERSION_CODE ->
+                                            UpdateCheckStatus.Available(lastManifest)
                                         !startupCheckDone -> UpdateCheckStatus.Checking
                                         else -> UpdateCheckStatus.UpToDate
                                     },
