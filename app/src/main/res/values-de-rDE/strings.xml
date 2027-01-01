@@ -205,6 +205,20 @@
 
     <!-- Update -->
     <string name="update_page_title">Update</string>
+    <string name="update_status_title">Versionsstatus</string>
+    <string name="update_current_version">Aktuelle Version</string>
+    <string name="update_check_status">Prüfstatus</string>
+    <string name="update_status_up_to_date">Auf dem neuesten Stand</string>
+    <string name="update_action_check">Nach Updates suchen</string>
+    <string name="update_preferences_title">Update-Einstellungen</string>
+    <string name="update_pref_auto_background">Automatische Hintergrund-Updates</string>
+    <string name="update_pref_accept_normal">Normale Updates akzeptieren</string>
+    <string name="update_pref_accept_important">Wichtige Updates akzeptieren</string>
+    <string name="update_about_title">Info &amp; Wartung</string>
+    <string name="update_changelog_title">Versionshinweise</string>
+    <string name="update_changelog_subtitle">Neuerungen und Fehlerbehebungen in v%1$s anzeigen</string>
+    <string name="update_release_title">Release-Seite öffnen</string>
+    <string name="update_release_subtitle">GitHub Releases im Browser öffnen</string>
     <string name="update_dialog_ready">Die neue Version wurde heruntergeladen und geprüft. Tippen Sie auf „Jetzt installieren“, um fortzufahren.</string>
     <string name="update_action_later">Später</string>
     <string name="update_action_install">Jetzt aktualisieren</string>

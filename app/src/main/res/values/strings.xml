@@ -205,6 +205,20 @@
 
     <!-- Update -->
     <string name="update_page_title">更新</string>
+    <string name="update_status_title">版本狀態</string>
+    <string name="update_current_version">目前版本</string>
+    <string name="update_check_status">檢查狀態</string>
+    <string name="update_status_up_to_date">已是最新版本</string>
+    <string name="update_action_check">檢查更新</string>
+    <string name="update_preferences_title">更新偏好</string>
+    <string name="update_pref_auto_background">自動背景更新</string>
+    <string name="update_pref_accept_normal">接受一般更新</string>
+    <string name="update_pref_accept_important">接受重要更新</string>
+    <string name="update_about_title">說明與維護</string>
+    <string name="update_changelog_title">版本更新內容</string>
+    <string name="update_changelog_subtitle">查看 v%1$s 的新功能與修復項目</string>
+    <string name="update_release_title">前往發布頁面</string>
+    <string name="update_release_subtitle">於瀏覽器開啟 GitHub Releases</string>
     <string name="update_dialog_ready">新版本已下載並驗證完成，請按「立即安裝」。</string>
     <string name="update_action_later">稍後</string>
     <string name="update_action_install">立即更新</string>

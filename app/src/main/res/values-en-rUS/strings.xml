@@ -205,6 +205,20 @@
 
     <!-- Update -->
     <string name="update_page_title">Update</string>
+    <string name="update_status_title">Version status</string>
+    <string name="update_current_version">Current version</string>
+    <string name="update_check_status">Check status</string>
+    <string name="update_status_up_to_date">Up to date</string>
+    <string name="update_action_check">Check for updates</string>
+    <string name="update_preferences_title">Update preferences</string>
+    <string name="update_pref_auto_background">Automatic background updates</string>
+    <string name="update_pref_accept_normal">Accept normal updates</string>
+    <string name="update_pref_accept_important">Accept important updates</string>
+    <string name="update_about_title">About &amp; maintenance</string>
+    <string name="update_changelog_title">What’s new</string>
+    <string name="update_changelog_subtitle">See what’s new and fixed in v%1$s</string>
+    <string name="update_release_title">Open release page</string>
+    <string name="update_release_subtitle">Open GitHub Releases in your browser</string>
     <string name="update_dialog_ready">The new version has been downloaded and verified. Tap “Install now” to continue.</string>
     <string name="update_action_later">Later</string>
     <string name="update_action_install">Update now</string>

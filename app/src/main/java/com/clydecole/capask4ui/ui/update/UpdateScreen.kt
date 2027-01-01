@@ -1,33 +1,65 @@
 package com.clydecole.capask4ui.ui.update
 
 import androidx.activity.compose.BackHandler
+import androidx.annotation.DrawableRes
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ExitToApp
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.clydecole.capask4ui.BuildConfig
 import com.clydecole.capask4ui.R
 import com.clydecole.capask4ui.ui.CapAskTheme
+import com.clydecole.capask4ui.ui.CardDivider
 import com.clydecole.capask4ui.ui.CircleButtonSize
 import com.clydecole.capask4ui.ui.LocalCapAskColors
+import com.clydecole.capask4ui.ui.MotionToggle
+import com.clydecole.capask4ui.ui.SecondaryButton
+import com.clydecole.capask4ui.ui.SectionCard
+import com.clydecole.capask4ui.ui.noRippleClickable
 
 /** Same top inset as 設定 / 日誌: the floating back circle lives above the content. */
 private val UpdateBackInset = 16.dp + CircleButtonSize + 16.dp
 
 /**
  * `更新` panel: a full-screen sibling of 設定, opened from the settings entry and rendered by
- * `MainActivity` with the same floating 返回 circle. The body is a placeholder for now.
+ * `MainActivity` with the same floating 返回 circle. Screen only for now — no update logic is
+ * wired yet.
  */
 @Composable
 fun UpdateScreen(onBack: () -> Unit) {
@@ -35,6 +67,10 @@ fun UpdateScreen(onBack: () -> Unit) {
 
     CapAskTheme {
         val colors = LocalCapAskColors.current
+        var autoBackground by remember { mutableStateOf(true) }
+        var acceptNormal by remember { mutableStateOf(true) }
+        var acceptImportant by remember { mutableStateOf(true) }
+
         Surface(modifier = Modifier.fillMaxSize(), color = colors.background) {
             Box(
                 modifier = Modifier
@@ -44,26 +80,205 @@ fun UpdateScreen(onBack: () -> Unit) {
                 Column(
                     modifier = Modifier
                         .fillMaxSize()
+                        .verticalScroll(rememberScrollState())
                         .padding(
                             start = 20.dp,
                             end = 20.dp,
                             top = UpdateBackInset,
-                            bottom = 16.dp,
+                            bottom = 32.dp,
                         ),
+                    verticalArrangement = Arrangement.spacedBy(16.dp),
                 ) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text(
-                            text = stringResource(R.string.update_page_title),
-                            modifier = Modifier.weight(1f),
-                            style = MaterialTheme.typography.headlineMedium.copy(
-                                fontSize = 34.sp,
-                                fontWeight = FontWeight.Bold,
+                    Text(
+                        text = stringResource(R.string.update_page_title),
+                        style = MaterialTheme.typography.headlineMedium.copy(
+                            fontSize = 34.sp,
+                            fontWeight = FontWeight.Bold,
+                        ),
+                        color = MaterialTheme.colorScheme.onBackground,
+                    )
+
+                    SectionCard(title = stringResource(R.string.update_status_title)) {
+                        UpdateInfoRow(
+                            label = stringResource(R.string.update_current_version),
+                            value = "v${BuildConfig.VERSION_NAME}",
+                            emphasizeValue = true,
+                        )
+                        CardDivider()
+                        UpdateInfoRow(
+                            label = stringResource(R.string.update_check_status),
+                            value = stringResource(R.string.update_status_up_to_date),
+                        )
+                        Spacer(modifier = Modifier.height(12.dp))
+                        SecondaryButton(
+                            text = stringResource(R.string.update_action_check),
+                            onClick = {},
+                        )
+                    }
+
+                    SectionCard(title = stringResource(R.string.update_preferences_title)) {
+                        UpdatePreferenceRow(
+                            label = stringResource(R.string.update_pref_auto_background),
+                            checked = autoBackground,
+                            onCheckedChange = { autoBackground = it },
+                        )
+                        CardDivider()
+                        UpdatePreferenceRow(
+                            label = stringResource(R.string.update_pref_accept_normal),
+                            checked = acceptNormal,
+                            onCheckedChange = { acceptNormal = it },
+                        )
+                        CardDivider()
+                        UpdatePreferenceRow(
+                            label = stringResource(R.string.update_pref_accept_important),
+                            checked = acceptImportant,
+                            onCheckedChange = { acceptImportant = it },
+                        )
+                    }
+
+                    SectionCard(title = stringResource(R.string.update_about_title)) {
+                        UpdateActionRow(
+                            iconRes = R.drawable.ic_document,
+                            iconBackground = colors.infoContainer,
+                            iconTint = colors.onInfoContainer,
+                            title = stringResource(R.string.update_changelog_title),
+                            subtitle = stringResource(
+                                R.string.update_changelog_subtitle,
+                                BuildConfig.VERSION_NAME,
                             ),
-                            color = MaterialTheme.colorScheme.onBackground,
+                            onClick = {},
+                        )
+                        CardDivider()
+                        UpdateActionRow(
+                            imageVector = Icons.AutoMirrored.Filled.ExitToApp,
+                            iconBackground = colors.control,
+                            iconTint = colors.onControl,
+                            title = stringResource(R.string.update_release_title),
+                            subtitle = stringResource(R.string.update_release_subtitle),
+                            onClick = {},
                         )
                     }
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun UpdateInfoRow(
+    label: String,
+    value: String,
+    emphasizeValue: Boolean = false,
+) {
+    val colors = LocalCapAskColors.current
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(vertical = 14.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            text = label,
+            modifier = Modifier.weight(1f),
+            style = MaterialTheme.typography.bodyLarge,
+            color = MaterialTheme.colorScheme.onSurface,
+        )
+        Text(
+            text = value,
+            style = MaterialTheme.typography.bodyMedium,
+            fontWeight = if (emphasizeValue) FontWeight.Bold else FontWeight.Normal,
+            color = if (emphasizeValue) MaterialTheme.colorScheme.onSurface else colors.muted,
+        )
+    }
+}
+
+@Composable
+private fun UpdatePreferenceRow(
+    label: String,
+    checked: Boolean,
+    onCheckedChange: (Boolean) -> Unit,
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(vertical = 13.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            text = label,
+            modifier = Modifier.weight(1f),
+            style = MaterialTheme.typography.bodyLarge,
+            color = MaterialTheme.colorScheme.onSurface,
+        )
+        MotionToggle(checked = checked, onCheckedChange = onCheckedChange)
+    }
+}
+
+@Composable
+private fun UpdateActionRow(
+    @DrawableRes iconRes: Int? = null,
+    imageVector: ImageVector? = null,
+    iconBackground: Color,
+    iconTint: Color,
+    title: String,
+    subtitle: String,
+    onClick: () -> Unit,
+) {
+    val colors = LocalCapAskColors.current
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(12.dp))
+            .noRippleClickable(role = Role.Button, onClick = onClick)
+            .padding(vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Box(
+            modifier = Modifier
+                .size(44.dp)
+                .clip(RoundedCornerShape(12.dp))
+                .background(iconBackground),
+            contentAlignment = Alignment.Center,
+        ) {
+            if (iconRes != null) {
+                Icon(
+                    painter = painterResource(iconRes),
+                    contentDescription = null,
+                    modifier = Modifier.size(22.dp),
+                    tint = iconTint,
+                )
+            } else if (imageVector != null) {
+                Icon(
+                    imageVector = imageVector,
+                    contentDescription = null,
+                    modifier = Modifier.size(22.dp),
+                    tint = iconTint,
+                )
+            }
+        }
+        Spacer(modifier = Modifier.width(14.dp))
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                text = title,
+                style = MaterialTheme.typography.bodyMedium,
+                fontWeight = FontWeight.Medium,
+                color = MaterialTheme.colorScheme.onSurface,
+            )
+            Spacer(modifier = Modifier.height(2.dp))
+            Text(
+                text = subtitle,
+                style = MaterialTheme.typography.bodySmall,
+                color = colors.muted,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+        Spacer(modifier = Modifier.width(12.dp))
+        Icon(
+            imageVector = Icons.AutoMirrored.Default.KeyboardArrowRight,
+            contentDescription = null,
+            modifier = Modifier.size(18.dp),
+            tint = colors.muted,
+        )
     }
 }
