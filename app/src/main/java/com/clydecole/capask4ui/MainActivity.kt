@@ -245,12 +245,18 @@ class MainActivity : ComponentActivity() {
                         // the network returns; keep them composed beneath the splash so its
                         // exit reveals the update UI directly instead of flashing main first.
                         val cached = UpdateManager.cachedStartupState(appContext, pending)
-                        if (cached != null && cached.acceptedBy(prefs)) updateState = cached
+                        if (cached != null &&
+                            cached.acceptedBy(prefs) &&
+                            !cached.shouldAutoBackground(prefs)
+                        ) {
+                            updateState = cached
+                        }
 
                         val result = UpdateManager.checkForUpdate(appContext, pending)
                             ?.takeIf { it.acceptedBy(prefs) }
-                        if (result is UpdateManager.UpdateState.Idle && prefs.autoBackground) {
-                            // 自動背景更新: download silently instead of prompting.
+                        if (result != null && result.shouldAutoBackground(prefs)) {
+                            // 自動背景更新: download silently instead of prompting; force updates
+                            // must always prompt so the user chooses 立即更新 or 退出程式.
                             val started = UpdateManager.startDownload(
                                 appContext,
                                 result.manifest,
@@ -603,6 +609,16 @@ class MainActivity : ComponentActivity() {
             UpdateLevel.OPTIONAL -> prefs.acceptNormal
         }
     }
+
+    /**
+     * Whether a newly found update should download silently instead of prompting. Only
+     * non-force Idle prompts qualify; Ready APKs still need the user's install confirmation.
+     */
+    private fun UpdateManager.UpdateState.shouldAutoBackground(
+        prefs: SettingsStore.UpdatePreferences,
+    ): Boolean = this is UpdateManager.UpdateState.Idle &&
+        prefs.autoBackground &&
+        manifest.updateLevel != UpdateLevel.FORCE
 
     private fun screenTarget(): Screen = when {
         !onboardingDone -> Screen.Onboarding
