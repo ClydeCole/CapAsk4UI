@@ -220,6 +220,7 @@
     <string name="update_about_title">About &amp; maintenance</string>
     <string name="update_changelog_title">What’s new</string>
     <string name="update_changelog_subtitle">See what’s new and fixed in v%1$s</string>
+    <string name="update_changelog_empty">No release notes yet</string>
     <string name="update_release_title">Open release page</string>
     <string name="update_release_subtitle">Open GitHub Releases in your browser</string>
     <string name="update_dialog_ready">The new version has been downloaded and verified. Tap “Install now” to continue.</string>

@@ -220,6 +220,7 @@
     <string name="update_about_title">Info &amp; Wartung</string>
     <string name="update_changelog_title">Versionshinweise</string>
     <string name="update_changelog_subtitle">Neuerungen und Fehlerbehebungen in v%1$s anzeigen</string>
+    <string name="update_changelog_empty">Noch keine Versionshinweise</string>
     <string name="update_release_title">Release-Seite öffnen</string>
     <string name="update_release_subtitle">GitHub Releases im Browser öffnen</string>
     <string name="update_dialog_ready">Die neue Version wurde heruntergeladen und geprüft. Tippen Sie auf „Jetzt installieren“, um fortzufahren.</string>

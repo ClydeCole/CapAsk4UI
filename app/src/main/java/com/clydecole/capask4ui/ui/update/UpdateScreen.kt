@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
@@ -54,11 +55,15 @@ import com.clydecole.capask4ui.ui.CardDivider
 import com.clydecole.capask4ui.ui.CircleButtonSize
 import com.clydecole.capask4ui.ui.LocalCapAskColors
 import com.clydecole.capask4ui.ui.MotionToggle
+import com.clydecole.capask4ui.ui.ReleaseNotesContent
 import com.clydecole.capask4ui.ui.SecondaryButton
 import com.clydecole.capask4ui.ui.SectionCard
+import com.clydecole.capask4ui.ui.SettingsDialog
 import com.clydecole.capask4ui.ui.noRippleClickable
+import com.clydecole.capask4ui.update.ReleaseNotes
 import com.clydecole.capask4ui.update.UpdateCheckResult
 import com.clydecole.capask4ui.update.UpdateChecker
+import com.clydecole.capask4ui.update.UpdateStore
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -93,7 +98,11 @@ fun UpdateScreen(autoCheckStatus: UpdateCheckStatus, onBack: () -> Unit) {
         var updatePrefs by remember { mutableStateOf(SettingsStore.updatePreferences) }
         var manualStatus by remember { mutableStateOf<UpdateCheckStatus?>(null) }
         var checking by remember { mutableStateOf(false) }
+        var notesOpen by remember { mutableStateOf(false) }
         val checkStatus = manualStatus ?: autoCheckStatus
+        val lastManifest = remember(autoCheckStatus, manualStatus) {
+            UpdateStore.lastManifest(context)
+        }
 
         Surface(modifier = Modifier.fillMaxSize(), color = colors.background) {
             Box(
@@ -211,9 +220,9 @@ fun UpdateScreen(autoCheckStatus: UpdateCheckStatus, onBack: () -> Unit) {
                             title = stringResource(R.string.update_changelog_title),
                             subtitle = stringResource(
                                 R.string.update_changelog_subtitle,
-                                BuildConfig.VERSION_NAME,
+                                lastManifest?.versionName ?: BuildConfig.VERSION_NAME,
                             ),
-                            onClick = {},
+                            onClick = { notesOpen = true },
                         )
                         CardDivider()
                         UpdateActionRow(
@@ -230,6 +239,35 @@ fun UpdateScreen(autoCheckStatus: UpdateCheckStatus, onBack: () -> Unit) {
                                 }
                             },
                         )
+                    }
+                }
+            }
+        }
+
+        if (notesOpen) {
+            val notes = remember(lastManifest?.changelog) {
+                ReleaseNotes.parse(lastManifest?.changelog.orEmpty())
+            }
+            SettingsDialog(
+                title = stringResource(R.string.update_changelog_title),
+                subtitle = lastManifest?.versionName?.let { "v$it" },
+                onDismissRequest = { notesOpen = false },
+            ) {
+                if (notes.raw.isBlank()) {
+                    Text(
+                        text = stringResource(R.string.update_changelog_empty),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = colors.muted,
+                        modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp),
+                    )
+                } else {
+                    Column(
+                        modifier = Modifier
+                            .heightIn(max = 360.dp)
+                            .verticalScroll(rememberScrollState())
+                            .padding(horizontal = 20.dp, vertical = 4.dp),
+                    ) {
+                        ReleaseNotesContent(notes)
                     }
                 }
             }

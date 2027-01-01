@@ -913,9 +913,16 @@ private fun NoticeCard(
 
 @Composable
 private fun ReleaseNotesCard(notes: ReleaseNotes) {
-    val colors = LocalCapAskColors.current
     SectionCard(title = stringResource(R.string.update_notes_title)) {
-        if (!notes.hasTags) {
+        ReleaseNotesContent(notes)
+    }
+}
+
+/** The plain-text or tagged bullet list shared by [ReleaseNotesCard] and the 更新 page dialog. */
+@Composable
+internal fun ReleaseNotesContent(notes: ReleaseNotes) {
+    val colors = LocalCapAskColors.current
+    if (!notes.hasTags) {
             Text(
                 text = notes.raw,
                 style = MaterialTheme.typography.bodyMedium,
@@ -970,7 +977,6 @@ private fun ReleaseNotesCard(notes: ReleaseNotes) {
                 }
             }
         }
-    }
 }
 
 @Composable

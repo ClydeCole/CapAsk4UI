@@ -220,6 +220,7 @@
     <string name="update_about_title">說明與維護</string>
     <string name="update_changelog_title">版本更新內容</string>
     <string name="update_changelog_subtitle">查看 v%1$s 的新功能與修復項目</string>
+    <string name="update_changelog_empty">尚無更新內容</string>
     <string name="update_release_title">前往發布頁面</string>
     <string name="update_release_subtitle">於瀏覽器開啟 GitHub Releases</string>
     <string name="update_dialog_ready">新版本已下載並驗證完成，請按「立即安裝」。</string>
