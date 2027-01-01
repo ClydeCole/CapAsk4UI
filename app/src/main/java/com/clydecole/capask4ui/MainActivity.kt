@@ -238,15 +238,32 @@ class MainActivity : ComponentActivity() {
                     Box(modifier = Modifier.fillMaxSize()) {
                     LaunchedEffect(Unit) {
                         val appContext = applicationContext
+                        val prefs = SettingsStore.updatePreferences
                         val pending = UpdateManager.reconcile(appContext)
                         // Already-verified or previously-deferred prompts can be ready before
                         // the network returns; keep them composed beneath the splash so its
                         // exit reveals the update UI directly instead of flashing main first.
                         val cached = UpdateManager.cachedStartupState(appContext, pending)
-                        if (cached != null) updateState = cached
+                        if (cached != null && cached.acceptedBy(prefs)) updateState = cached
 
                         val result = UpdateManager.checkForUpdate(appContext, pending)
-                        if (splashWaitExpired) {
+                            ?.takeIf { it.acceptedBy(prefs) }
+                        if (result is UpdateManager.UpdateState.Idle && prefs.autoBackground) {
+                            // 自動背景更新: download silently instead of prompting.
+                            val started = UpdateManager.startDownload(
+                                appContext,
+                                result.manifest,
+                                background = true,
+                            )
+                            if (started) {
+                                updateState = null
+                            } else if (splashWaitExpired) {
+                                UpdateManager.deferLateResult(appContext, result)
+                                updateState = null
+                            } else {
+                                updateState = result
+                            }
+                        } else if (splashWaitExpired) {
                             // The splash already stopped waiting. Keep this result for the next
                             // launch instead of popping up mid-use; an authoritative "no update"
                             // still clears the cached prompt.
@@ -562,6 +579,22 @@ class MainActivity : ComponentActivity() {
      */
     private fun isBannerOn(): Boolean =
         SettingsStore.bannerConfirmed && areNotificationsEnabled()
+
+    /**
+     * Whether a found update should be surfaced at all, per the 更新偏好 toggles.
+     * 一般 (optional) and 重要 (important) each have their own switch; force updates always
+     * pass, and an already-verified Ready APK is always offered for installation.
+     */
+    private fun UpdateManager.UpdateState.acceptedBy(
+        prefs: SettingsStore.UpdatePreferences,
+    ): Boolean {
+        if (this is UpdateManager.UpdateState.Ready) return true
+        return when (manifest.updateLevel) {
+            UpdateLevel.FORCE -> true
+            UpdateLevel.IMPORTANT -> prefs.acceptImportant
+            UpdateLevel.OPTIONAL -> prefs.acceptNormal
+        }
+    }
 
     private fun screenTarget(): Screen = when {
         !onboardingDone -> Screen.Onboarding
