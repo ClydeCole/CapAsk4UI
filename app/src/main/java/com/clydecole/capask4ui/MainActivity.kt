@@ -72,6 +72,7 @@ import com.clydecole.capask4ui.ui.logs.LogsPage
 import com.clydecole.capask4ui.ui.logs.LogsScreen
 import com.clydecole.capask4ui.ui.onboarding.OnboardingScreen
 import com.clydecole.capask4ui.ui.settings.SettingsScreen
+import com.clydecole.capask4ui.ui.update.UpdateCheckStatus
 import com.clydecole.capask4ui.ui.update.UpdateScreen
 import com.clydecole.capask4ui.update.UpdateLevel
 import com.clydecole.capask4ui.update.UpdateManager
@@ -362,9 +363,19 @@ class MainActivity : ComponentActivity() {
                                 onBack = { backFromPanel() },
                             )
 
-                            Screen.Update -> UpdateScreen(
-                                onBack = { backFromPanel() },
-                            )
+                            Screen.Update -> {
+                                val state = updateState
+                                UpdateScreen(
+                                    autoCheckStatus = when {
+                                        state != null -> UpdateCheckStatus.Available(
+                                            state.manifest.versionName,
+                                        )
+                                        !startupCheckDone -> UpdateCheckStatus.Checking
+                                        else -> UpdateCheckStatus.UpToDate
+                                    },
+                                    onBack = { backFromPanel() },
+                                )
+                            }
 
                             Screen.Main -> {
                                 val testNotificationMessage =

@@ -209,6 +209,9 @@
     <string name="update_current_version">当前版本</string>
     <string name="update_check_status">检查状态</string>
     <string name="update_status_up_to_date">已是最新版本</string>
+    <string name="update_status_checking">正在检查更新…</string>
+    <string name="update_status_available">发现新版本 v%1$s</string>
+    <string name="update_status_failed">检查更新失败</string>
     <string name="update_action_check">检查更新</string>
     <string name="update_preferences_title">更新偏好</string>
     <string name="update_pref_auto_background">自动后台更新</string>

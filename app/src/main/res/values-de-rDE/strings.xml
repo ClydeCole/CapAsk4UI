@@ -209,6 +209,9 @@
     <string name="update_current_version">Aktuelle Version</string>
     <string name="update_check_status">Prüfstatus</string>
     <string name="update_status_up_to_date">Auf dem neuesten Stand</string>
+    <string name="update_status_checking">Suche nach Updates…</string>
+    <string name="update_status_available">Neue Version verfügbar: v%1$s</string>
+    <string name="update_status_failed">Update-Suche fehlgeschlagen</string>
     <string name="update_action_check">Nach Updates suchen</string>
     <string name="update_preferences_title">Update-Einstellungen</string>
     <string name="update_pref_auto_background">Automatische Hintergrund-Updates</string>

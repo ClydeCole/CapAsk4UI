@@ -29,12 +29,14 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -53,22 +55,40 @@ import com.clydecole.capask4ui.ui.MotionToggle
 import com.clydecole.capask4ui.ui.SecondaryButton
 import com.clydecole.capask4ui.ui.SectionCard
 import com.clydecole.capask4ui.ui.noRippleClickable
+import com.clydecole.capask4ui.update.UpdateCheckResult
+import com.clydecole.capask4ui.update.UpdateChecker
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 /** Same top inset as 設定 / 日誌: the floating back circle lives above the content. */
 private val UpdateBackInset = 16.dp + CircleButtonSize + 16.dp
 
+/** What the 更新 panel shows on its 檢查狀態 row. */
+sealed interface UpdateCheckStatus {
+    data object Checking : UpdateCheckStatus
+    data object UpToDate : UpdateCheckStatus
+    data object Failed : UpdateCheckStatus
+    data class Available(val versionName: String) : UpdateCheckStatus
+}
+
 /**
  * `更新` panel: a full-screen sibling of 設定, opened from the settings entry and rendered by
- * `MainActivity` with the same floating 返回 circle. Screen only for now — no update logic is
- * wired yet.
+ * `MainActivity` with the same floating 返回 circle. [autoCheckStatus] is the startup check's
+ * result; the 檢查更新 button runs a manual check that only updates the status row for now.
  */
 @Composable
-fun UpdateScreen(onBack: () -> Unit) {
+fun UpdateScreen(autoCheckStatus: UpdateCheckStatus, onBack: () -> Unit) {
     BackHandler(onBack = onBack)
 
     CapAskTheme {
         val colors = LocalCapAskColors.current
+        val context = LocalContext.current
+        val scope = rememberCoroutineScope()
         var updatePrefs by remember { mutableStateOf(SettingsStore.updatePreferences) }
+        var manualStatus by remember { mutableStateOf<UpdateCheckStatus?>(null) }
+        var checking by remember { mutableStateOf(false) }
+        val checkStatus = manualStatus ?: autoCheckStatus
 
         Surface(modifier = Modifier.fillMaxSize(), color = colors.background) {
             Box(
@@ -106,12 +126,46 @@ fun UpdateScreen(onBack: () -> Unit) {
                         CardDivider()
                         UpdateInfoRow(
                             label = stringResource(R.string.update_check_status),
-                            value = stringResource(R.string.update_status_up_to_date),
+                            value = when (checkStatus) {
+                                UpdateCheckStatus.Checking ->
+                                    stringResource(R.string.update_status_checking)
+                                UpdateCheckStatus.UpToDate ->
+                                    stringResource(R.string.update_status_up_to_date)
+                                UpdateCheckStatus.Failed ->
+                                    stringResource(R.string.update_status_failed)
+                                is UpdateCheckStatus.Available -> stringResource(
+                                    R.string.update_status_available,
+                                    checkStatus.versionName,
+                                )
+                            },
+                            emphasizeValue = checkStatus is UpdateCheckStatus.Available,
                         )
                         Spacer(modifier = Modifier.height(12.dp))
                         SecondaryButton(
                             text = stringResource(R.string.update_action_check),
-                            onClick = {},
+                            onClick = {
+                                if (checking) return@SecondaryButton
+                                checking = true
+                                manualStatus = UpdateCheckStatus.Checking
+                                scope.launch {
+                                    val result = withContext(Dispatchers.IO) {
+                                        UpdateChecker.fetch(context)
+                                    }
+                                    manualStatus = when (result) {
+                                        is UpdateCheckResult.UpdateAvailable ->
+                                            UpdateCheckStatus.Available(
+                                                result.manifest.versionName,
+                                            )
+                                        is UpdateCheckResult.UpToDate ->
+                                            UpdateCheckStatus.UpToDate
+                                        is UpdateCheckResult.Failed,
+                                        UpdateCheckResult.NotConfigured ->
+                                            UpdateCheckStatus.Failed
+                                    }
+                                    checking = false
+                                }
+                            },
+                            enabled = !checking,
                         )
                     }
 
