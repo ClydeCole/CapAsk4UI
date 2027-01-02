@@ -15,16 +15,15 @@ import kotlinx.coroutines.withContext
 import org.json.JSONObject
 
 /**
- * Disk-backed user history. Metadata goes to a JSONL file and screenshots to individual JPEGs
- * under `noBackupFilesDir/history`, so the content cannot be swept into a backup even if the
- * manifest's backup flags change later.
+ * 存在磁碟上的使用者歷史。中繼資料寫入 JSONL 檔，截圖則存成個別 JPEG，
+ * 放在 `noBackupFilesDir/history` 下，因此即使日後 manifest 的備份旗標改變，
+ * 這些內容也不會被納入備份。
  *
- * Retention is deliberately split by mode:
- * - 1000 XML records keep the text that was sent to the model;
- * - 100 screenshot records keep the actual JPEG that was sent.
+ * 保留上限刻意依模式區分：
+ * - 1000 筆 XML 紀錄，保留實際送給模型的文字；
+ * - 100 筆截圖紀錄，保留實際送出的 JPEG。
  *
- * Older records beyond those limits (and their images) are pruned. The diagnostic log is a
- * separate file and never contains any of this content.
+ * 超出上限的較舊紀錄（及其圖片）會被清除。診斷日誌是另一個檔案，絕不包含這些內容。
  */
 object AskHistoryStore {
 
@@ -44,7 +43,7 @@ object AskHistoryStore {
     @Volatile
     private var loadJob: Job? = null
 
-    /** Starts loading once; safe to call from both the activity and the service. */
+    /** 只會開始載入一次；從 Activity 與 Service 呼叫都安全。 */
     @Synchronized
     fun init(context: Context) {
         appContext = context.applicationContext
@@ -60,7 +59,7 @@ object AskHistoryStore {
         }
     }
 
-    /** Fire-and-forget save so a stopping service cannot cancel the write. */
+    /** 射後不理的儲存，避免 Service 停止時取消寫入。 */
     fun saveAsync(record: AskRecord) {
         scope.launch {
             runCatching { save(record) }
@@ -80,7 +79,7 @@ object AskHistoryStore {
         }
     }
 
-    /** Bytes used by records + images. */
+    /** 紀錄與圖片佔用的位元組數。 */
     suspend fun sizeBytes(): Long = withContext(Dispatchers.IO) {
         synchronized(lock) {
             val context = appContext

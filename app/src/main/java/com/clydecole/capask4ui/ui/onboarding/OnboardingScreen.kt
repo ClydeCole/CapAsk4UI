@@ -54,16 +54,13 @@ import com.clydecole.capask4ui.ui.PrimaryButton
 import com.clydecole.capask4ui.ui.SecondaryButton
 
 /**
- * Four-page first-run guide: interface language, Apache 2.0 licence, notification permission,
- * heads-up banner.
+ * 四頁首次引導：介面語言、Apache 2.0 授權、通知權限、橫幅通知。
  *
- * Page 1 picks the UI language and applies it immediately. Page 2 is the Apache 2.0 notice: its
- * checkbox is the only way forward, so the licence text ships with the APK exactly as Apache 2.0
- * asks (notice + terms travel with every copy).
+ * 第 1 頁選擇介面語言並立即套用。第 2 頁是 Apache 2.0 聲明：其核取方塊是唯一的前進方式，
+ * 所以授權文字隨 APK 一同散布，完全符合 Apache 2.0 的要求（聲明 + 條文隨每份副本散布）。
  *
- * Page 3 asks for the runtime notification permission; page 4 explains the heads-up banner
- * and links to the system page that holds it. Navigation lives in a fixed bar at the bottom
- * (「上一頁」 / 「下一頁」), so the pages share one place to move around.
+ * 第 3 頁要求執行期通知權限；第 4 頁說明橫幅通知並連到控制它的系統頁面。
+ * 導覽位於底部固定列（「上一頁」／「下一頁」），讓各頁共用同一個移動方式。
  */
 @Composable
 fun OnboardingScreen(
@@ -84,8 +81,8 @@ fun OnboardingScreen(
     CapAskTheme {
         val colors = LocalCapAskColors.current
 
-        // Auto-advance exactly once. Without the flag, coming back to the permission page would
-        // bounce straight forward again because the permission is already granted.
+        // 自動前進只發生一次。沒有這個旗標，回到權限頁時會因為權限已授予
+        // 而立刻又往前跳。
         var autoAdvanced by rememberSaveable { mutableStateOf(false) }
         LaunchedEffect(step, notificationsGranted) {
             if (step == StepPermission && notificationsGranted && !autoAdvanced) {
@@ -94,31 +91,31 @@ fun OnboardingScreen(
             }
         }
 
-        // System back on any later page returns to the previous one instead of leaving the app.
+        // 在後續任何一頁按系統返回都會回到上一頁，而不是離開 App。
         BackHandler(enabled = step > 0) { onBack() }
 
-        /** Whether the current page is allowed to move forward. */
+        /** 目前頁面是否允許前進。 */
         val canAdvance = when (step) {
             StepLicense -> licenseAccepted
             StepBanner -> bannerOn
             else -> true
         }
 
-        /** Same behaviour as the bottom bar, so a swipe and a tap do the same thing. */
+        /** 與底部列相同的行為，讓滑動與點擊效果一致。 */
         val next: () -> Unit = {
             when (step) {
                 StepLanguage -> onAdvance()
-                // Page 2 is gated on the checkbox; the disabled button already stops taps, this
-                // also keeps the swipe from skipping the licence.
+                // 第 2 頁受核取方塊限制；停用的按鈕已經擋住點擊，這裡
+                // 也讓滑動不能跳過授權頁。
                 StepLicense -> if (licenseAccepted) onAdvance()
-                // Not granted yet: the first attempt asks for it, the next one moves on.
+                // 尚未授予：第一次嘗試會請求權限，下一次就繼續前進。
                 StepPermission -> if (notificationsGranted) onAdvance() else onRequestPermission()
                 else -> onFinish()
             }
         }
 
-        // Swiping counts anywhere on the screen, background included — not just on the card.
-        // Right goes back, left goes forward, and neither crosses the licence gate.
+        // 滑動在畫面上任何位置都有效，包含背景 — 不只限於卡片。
+        // 右滑返回、左滑前進，兩者都不能越過授權門檻。
         val swipe = Modifier.pointerInput(step, notificationsGranted, licenseAccepted) {
             var dragged = 0f
             detectHorizontalDragGestures(
@@ -154,7 +151,7 @@ fun OnboardingScreen(
                 Column(
                     modifier = Modifier
                         .weight(1f)
-                        // Background and glow stay full-bleed; only content is inset.
+                        // 背景與光暈維持滿版；只有內容有內距。
                         .statusBarsPadding()
                         .verticalScroll(rememberScrollState())
                         .padding(horizontal = 20.dp, vertical = 24.dp),
@@ -178,9 +175,9 @@ fun OnboardingScreen(
                                 easing = FastOutSlowInEasing,
                             )
                             val sign = if (targetState > initialState) 1 else -1
-                            // Explicit ContentTransform with no size animation: every page
-                            // unfolds its own body under the title, so a size transform would
-                            // clip that reveal to the height measured before it started.
+                            // 明確指定沒有尺寸動畫的 ContentTransform：每一頁都在標題下
+                            // 自己展開內容，若有尺寸轉場會把展開裁切在
+                            // 開始前量到的高度。
                             ContentTransform(
                                 targetContentEnter = slideInHorizontally(spec) { sign * it / 5 } +
                                     fadeIn(tween(StepMillis)),
@@ -228,10 +225,10 @@ fun OnboardingScreen(
 }
 
 /**
- * Fixed bottom bar: 上一頁 on the left (from page 2 on) and 下一頁 / 開始使用 on the right.
+ * 底部固定列：左邊是上一頁（從第 2 頁起），右邊是下一頁／開始使用。
  *
- * 「上一頁」 does not pop in — its weight and opacity both animate, so the single wide button
- * visibly splits into two and merges back when the page changes.
+ * 「上一頁」不會突然出現 — 它的 weight 與透明度都有動畫，所以單一寬按鈕
+ * 會明顯分裂成兩顆，換頁時再合併回來。
  */
 @Composable
 private fun NavigationBar(
@@ -262,8 +259,8 @@ private fun NavigationBar(
                     .graphicsLayer { alpha = backFraction },
             )
         }
-        // The last page cannot be finished until the user confirmed the banner, otherwise the
-        // app would silently never pop an answer. The licence page is gated the same way.
+        // 使用者確認橫幅之前最後一頁不能完成，否則
+        // App 會默默永遠不彈出答案。授權頁也以同樣方式設門檻。
         PrimaryButton(
             text = if (step == StepBanner) {
                 stringResource(R.string.onboarding_start)
@@ -277,7 +274,7 @@ private fun NavigationBar(
     }
 }
 
-/** Dot indicator on the right, plus the "1/4" counter. */
+/** 右側的圓點指示器，加上「1/4」計數。 */
 @Composable
 private fun StepDots(current: Int, total: Int) {
     val colors = LocalCapAskColors.current
@@ -311,8 +308,8 @@ private const val TotalSteps = 4
 
 private const val StepMillis = 220
 
-/** Bottom-bar split / merge animation. */
+/** 底部列分裂／合併動畫。 */
 private const val BarMillis = 170
 
-/** How far a horizontal swipe must travel before it flips the page. */
+/** 水平滑動要移動多遠才會翻頁。 */
 private const val SwipeBackPx = 140f

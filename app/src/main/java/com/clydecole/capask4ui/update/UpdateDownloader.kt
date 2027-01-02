@@ -7,8 +7,8 @@ import android.os.Environment
 import java.io.File
 
 /**
- * System DownloadManager wrappers for the APK download. The download keeps going even if the
- * App process is killed; [UpdateManager] verifies it and copies it into private storage.
+ * APK 下載的系統 DownloadManager 包裝。即使 App 行程被殺，下載仍會繼續；
+ * [UpdateManager] 會驗證它並複製到私有儲存空間。
  */
 internal object UpdateDownloader {
 

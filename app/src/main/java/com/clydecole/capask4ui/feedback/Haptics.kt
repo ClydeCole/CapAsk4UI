@@ -8,26 +8,25 @@ import android.os.VibratorManager
 import com.clydecole.capask4ui.config.SettingsStore
 
 /**
- * Short buzzes: one when the volume-up trigger is accepted, one when an answer arrives.
+ * 短震動：音量鍵觸發被接受時一次，答案送達時一次。
  *
- * The accessibility service swallows the key before any app sees it, so without a vibration
- * the user has no way to tell a registered press from a missed one — the answer only shows up
- * seconds later.
+ * 無障礙服務會在任何 App 看到按鍵之前就吃掉它，所以沒有震動的話，使用者根本分不出按鍵
+ * 有沒有被接收 — 答案要幾秒後才會出現。
  *
- * Deliberately unconditional: no DND / ringer check, because the whole point is confirmation
- * and `VIBRATE` needs no runtime permission. Do not switch it to `performHapticFeedback`,
- * which depends on the app having a focused window (we have none while another app is open).
+ * 刻意無條件震動：不檢查勿擾模式／鈴聲音量，因為重點就是確認回饋，而 `VIBRATE` 不需要
+ * 執行期權限。不要改成 `performHapticFeedback`，那需要 App 有取得焦點的視窗
+ * （在其他 App 開啟時我們沒有）。
  */
 object Haptics {
 
-    /** Anything longer and a "tap" turns into a ring; shorter than this is not felt. */
+    /** 再長一點「點一下」就變成響鈴；比這個更短則感覺不到。 */
     private const val MIN_MILLIS = 1L
     private const val MAX_MILLIS = 500L
 
-    /** Short confirmation tick shared by button clicks, switches and segment changes. */
+    /** 按鈕點擊、開關與分段選擇共用的短確認震動。 */
     const val CLICK_MILLIS = 15L
 
-    /** Which 震動 toggle governs a click. */
+    /** 哪一個震動開關控制這種點擊。 */
     enum class ClickKind { Segment, Button, Back }
 
     fun isEnabled(kind: ClickKind): Boolean = SettingsStore.vibration.let { vibration ->
@@ -51,8 +50,8 @@ object Haptics {
                 VibrationEffect.createOneShot(duration, VibrationEffect.DEFAULT_AMPLITUDE)
             )
         } catch (_: RuntimeException) {
-            // Some OEMs throw when haptics are switched off system-wide; a missing buzz must
-            // never take the AI request down with it.
+            // 有些 OEM 在系統層關閉觸覺回饋時會擲例外；少了震動絕不能
+            // 連帶讓 AI 請求失敗。
         }
     }
 

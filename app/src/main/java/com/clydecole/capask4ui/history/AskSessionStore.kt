@@ -5,11 +5,10 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
 /**
- * In-memory hand-off from the accessibility service to the UI.
+ * 從無障礙服務交給 UI 的記憶體交接。
  *
- * Version 1 intentionally keeps only the latest [AskRecord]. The service and the activity live
- * in the same process, so a singleton is enough; if the process dies the record disappears.
- * A future history feature will add a disk-backed store behind the same `latest` API and a list.
+ * 第 1 版刻意只保留最新的 [AskRecord]。Service 與 Activity 在同一個行程內，所以單例就夠；
+ * 行程結束紀錄就消失。未來的歷史功能會在同一個 `latest` API 背後加上磁碟儲存與清單。
  */
 object AskSessionStore {
 

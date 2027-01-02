@@ -11,11 +11,11 @@ import javax.crypto.SecretKey
 import javax.crypto.spec.GCMParameterSpec
 
 /**
- * Seals the API key with a non-exportable AES-256-GCM key held by Android Keystore.
+ * 用 Android Keystore 保管、不可匯出的 AES-256-GCM 金鑰封裝 API key。
  *
- * The ciphertext and its IV are stored in SharedPreferences; the key itself never leaves the
- * Keystore. Losing the Keystore key (factory reset, restore onto another device, key
- * invalidation) simply makes [decrypt] return null, and the user must enter the key again.
+ * 密文與 IV 存在 SharedPreferences；金鑰本身永遠不離開 Keystore。Keystore 金鑰遺失
+ * （恢復原廠、還原到其他裝置、金鑰失效）時，[decrypt] 只會回傳 null，
+ * 使用者必須重新輸入 key。
  */
 internal object ApiKeyCrypto {
     private const val TAG = "ApiKeyCrypto"
@@ -28,13 +28,13 @@ internal object ApiKeyCrypto {
     @Volatile
     private var cachedKey: SecretKey? = null
 
-    /** Returns `v1:<iv>:<ciphertext>`, or null when the Keystore is unavailable. */
+    /** 回傳 `v1:<iv>:<ciphertext>`，Keystore 無法使用時回傳 null。 */
     fun encrypt(plain: String): String? {
         val first = runCatching { encryptWith(key(), plain) }
         if (first.isSuccess) return first.getOrNull()
 
-        // A key can become unusable (for example if the user removed a lock screen on a device
-        // that bound it to authentication). Drop it and try once with a fresh one.
+        // 金鑰可能變得無法使用（例如使用者移除了裝置鎖定畫面，而該金鑰綁定了驗證）。
+        // 丟掉它並用新金鑰重試一次。
         Log.w(TAG, "encrypt failed, regenerating key", first.exceptionOrNull())
         cachedKey = null
         runCatching { deleteKey() }
@@ -43,7 +43,7 @@ internal object ApiKeyCrypto {
             .getOrNull()
     }
 
-    /** Returns the plaintext, or null when the payload is absent, corrupt or unreadable. */
+    /** 回傳明文；資料不存在、損毀或無法讀取時回傳 null。 */
     fun decrypt(payload: String): String? {
         if (!payload.startsWith(PREFIX)) return null
         return runCatching {

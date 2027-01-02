@@ -10,13 +10,12 @@ import java.net.HttpURLConnection
 import java.net.URL
 
 /**
- * Reads the model list from an OpenAI-compatible `GET {baseUrl}/models` endpoint so the user
- * can pick a model instead of typing one from memory. Typing still works — this is a helper,
- * not a hard whitelist.
+ * 從 OpenAI 相容的 `GET {baseUrl}/models` 端點讀取模型清單，讓使用者可以直接挑選模型，
+ * 不必憑記憶輸入。手動輸入仍然可用 — 這只是輔助，不是強制白名單。
  */
 object ModelCatalog {
 
-    /** Model ids on offer, alphabetically. Throws with a user-readable message on failure. */
+    /** 可選的模型 id，依字母排序。失敗時擲出含可讀訊息的例外。 */
     suspend fun fetch(baseUrl: String, apiKey: String): List<String> = withContext(Dispatchers.IO) {
         val base = baseUrl.trim().trimEnd('/')
         require(base.isNotEmpty()) { AppResources.string(R.string.model_error_empty_url) }
@@ -45,8 +44,8 @@ object ModelCatalog {
     }
 
     /**
-     * The standard shape is `{"data":[{"id":"deepseek-chat"}, …]}`, but some gateways answer
-     * with a bare array or with `models` instead of `data`, so accept all three.
+     * 標準格式是 `{"data":[{"id":"deepseek-chat"}, …]}`，但有些閘道會直接回傳陣列，或以
+     * `models` 取代 `data`，所以三種都接受。
      */
     private fun ids(body: String): List<String> {
         val text = body.trim().trimStart('\uFEFF').trim()

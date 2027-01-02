@@ -54,12 +54,11 @@ import com.clydecole.capask4ui.ui.SettingsDialog
 import com.clydecole.capask4ui.ui.noRippleClickable
 
 /**
- * Page 1: the Apache 2.0 notice. The checkbox is the gate for 下一頁, so every copy of the APK
- * carries the licence text (Apache 2.0 requires the notice to travel with the software) and the
- * user has seen it at least once.
+ * 第 1 頁：Apache 2.0 聲明。核取方塊是下一頁的門檻，讓每一份 APK 都帶著授權條文
+ * （Apache 2.0 要求聲明隨軟體一同散布），也確保使用者至少看過一次。
  *
- * The card is deliberately not forced to a fixed height: unlike the key-binding rows there is
- * nothing below it that could be pushed, and the page itself scrolls.
+ * 卡片刻意不強制固定高度：與按鍵綁定列不同，它下面沒有會被推擠的東西，
+ * 而且頁面本身可以捲動。
  */
 @Composable
 internal fun LicenseStep(accepted: Boolean, onAcceptedChange: (Boolean) -> Unit) {
@@ -84,8 +83,8 @@ internal fun LicenseStep(accepted: Boolean, onAcceptedChange: (Boolean) -> Unit)
                 notice = texts.notice,
                 onExpand = { showLicense = true },
             )
-            // The checkbox sits under the excerpt, not inside it: the small print below says it
-            // is an acknowledgement, which is why the label does not promise a contract.
+            // 核取方塊放在摘錄下方，而不是裡面：下方的小字說明這只是確認，
+            // 所以標籤不承諾任何契約。
             Spacer(modifier = Modifier.height(16.dp))
             AgreementRow(
                 checked = accepted,
@@ -96,7 +95,7 @@ internal fun LicenseStep(accepted: Boolean, onAcceptedChange: (Boolean) -> Unit)
                 text = stringResource(R.string.license_note),
                 style = MaterialTheme.typography.bodySmall,
                 color = LocalCapAskColors.current.muted,
-                // Lined up with the label, past the 24dp box and its 12dp gap.
+                // 與標籤對齊，越過 24dp 方塊及其 12dp 間距。
                 modifier = Modifier.padding(start = 36.dp),
             )
         }
@@ -112,12 +111,11 @@ internal fun LicenseStep(accepted: Boolean, onAcceptedChange: (Boolean) -> Unit)
 }
 
 /**
- * Licence + NOTICE excerpt in a fixed-height, **scrollable** viewport: `LICENSE:` label outside
- * its bordered box, a blank line, then `NOTICE:` label outside its own bordered box.
+ * 固定高度、**可捲動**視窗中的授權 + NOTICE 摘錄：`LICENSE:` 標籤在有框方塊外，
+ * 空一行，接著 `NOTICE:` 標籤也在自己的有框方塊外。
  *
- * The 「閱讀完整條文」 pill floats over the bottom edge and, in the last [LicensePillFade]
- * of scrolling, sinks down and fades out — at the very end the last lines are unobstructed and
- * the pill reads as if it disappeared behind the card's edge.
+ * 「閱讀完整條文」pill 浮在底部邊緣，捲動的最後 [LicensePillFade] 距離內會往下沉並淡出 —
+ * 捲到最底時最後幾行毫無遮擋，pill 看起來就像沉到卡片邊緣後面。
  */
 @Composable
 private fun LicensePreview(
@@ -129,8 +127,8 @@ private fun LicensePreview(
     val scroll = rememberScrollState()
     val density = LocalDensity.current
 
-    // 1 = pill fully shown, 0 = scrolled to the end. A non-overflowing text has maxValue == 0,
-    // so it starts at 1 instead of flashing in after the first layout pass.
+    // 1 = pill 完整顯示，0 = 捲到最底。內容沒有超出版面時 maxValue == 0，
+    // 所以起始值為 1，而不是在第一次 layout 後才閃現。
     val remaining = (scroll.maxValue - scroll.value).coerceAtLeast(0)
     val fade = if (scroll.maxValue == 0) {
         1f
@@ -178,7 +176,7 @@ private fun LicensePreview(
                     translationY = sink
                 },
         ) {
-            // Removed once invisible so an unreachable pill cannot swallow taps.
+            // 不可見後就移除，讓點不到的 pill 無法吃掉點擊。
             if (fade > 0.02f) {
                 PillButton(
                     text = stringResource(R.string.license_read_full),
@@ -190,8 +188,8 @@ private fun LicensePreview(
 }
 
 /**
- * 24dp tick box + label in one tap target. Only the border tint and the tick animate; there is
- * no ripple and no filled state, matching the rest of the app's "motion only" feedback.
+ * 24dp 勾選方塊 + 標籤，合併成一個點擊目標。只有邊框顏色與勾勾有動畫；
+ * 沒有 ripple、沒有填色狀態，與全 App 的「純動效」回饋一致。
  */
 @Composable
 private fun AgreementRow(checked: Boolean, onToggle: () -> Unit) {
@@ -226,7 +224,7 @@ private fun AgreementRow(checked: Boolean, onToggle: () -> Unit) {
             Icon(
                 imageVector = Icons.Default.Check,
                 contentDescription = null,
-                // Undrawn (not a cleared colour) when off, so the tick can never flash white.
+                // 關閉時是不繪製（不是清除顏色），讓勾勾絕不會閃白。
                 modifier = Modifier
                     .size(16.dp)
                     .graphicsLayer {
@@ -249,8 +247,8 @@ private fun AgreementRow(checked: Boolean, onToggle: () -> Unit) {
 private data class LicenseTexts(val license: String, val notice: String)
 
 /**
- * Licence + NOTICE text, read from `res/raw/license_apache.txt` and `res/raw/notice.txt` so the
- * preview and the dialog cannot drift.
+ * 授權 + NOTICE 文字，讀自 `res/raw/license_apache.txt` 與 `res/raw/notice.txt`，
+ * 讓預覽與對話框不會走樣。
  */
 @Composable
 private fun rememberLicenseTexts(): LicenseTexts {
@@ -317,9 +315,9 @@ private fun LicenseTextBox(
 }
 
 /**
- * The file is hard-wrapped at ~80 columns but the card is only ~40 monospace characters wide,
- * so keeping the original newlines wraps every line twice and leaves ragged half-lines.
- * Join each paragraph back into one line and let `Text` do the wrapping.
+ * 檔案在約 80 欄處硬換行，但卡片只有約 40 個等寬字元寬，
+ * 保留原本的換行會讓每一行再折一次，留下參差不齊的半行。
+ * 把每個段落接回一行，交給 `Text` 自己換行。
  */
 private fun reflowLicense(text: String): String =
     text.split(ParagraphBreak)
@@ -358,21 +356,21 @@ private fun LicenseDialog(license: String, notice: String, onDismiss: () -> Unit
     }
 }
 
-/** Keep in sync with the copyright line of `NOTICE`. */
+/** 必須與 `NOTICE` 的著作權行保持同步。 */
 private const val LicenseCopyright = "Copyright Clyde Cole"
 
-/** Licence excerpt box height. This is the only knob for "show more of the terms". */
+/** 授權摘錄方塊高度。這是「多顯示一些條文」唯一的旋鈕。 */
 private val LicensePreviewHeight = 300.dp
 
-/** Scrolling distance over which the 「閱讀完整條文」 pill sinks and fades out. */
+/** 「閱讀完整條文」pill 下沉淡出所對應的捲動距離。 */
 private val LicensePillFade = 56.dp
 
-/** How far down the pill travels while it dissolves, reading as "sinking behind the edge". */
+/** pill 消散時往下移動的距離，讀起來像「沉到邊緣後面」。 */
 private val LicensePillSink = 24.dp
 
-/** Tick-box border / checkmark animation. */
+/** 勾選方塊邊框／勾勾動畫。 */
 private const val CheckMillis = 180
 
-/** Blank-line paragraph split in `license_apache.txt` / `notice.txt`; see [reflowLicense]. */
+/** `license_apache.txt` / `notice.txt` 以空行分段；見 [reflowLicense]。 */
 private val ParagraphBreak = Regex("\\n\\s*\\n")
 private val SpaceRun = Regex(" {2,}")

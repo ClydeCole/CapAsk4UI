@@ -51,9 +51,8 @@ private fun LogFilter.labelRes(): Int = when (this) {
 }
 
 /**
- * Filterable history list: sticky date headers, then one row per round. The row carries the
- * complete summary (time, mode, status, answer preview, total time) so a user can find a round
- * without opening every entry.
+ * 可篩選的歷史清單：日期標題固定在上方，每輪一列。列上帶著完整摘要
+ * （時間、模式、狀態、答案預覽、總耗時），讓使用者不必逐一開啟也能找到某一輪。
  */
 @Composable
 internal fun LogListScreen(

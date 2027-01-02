@@ -17,9 +17,8 @@ internal fun themeColorLabelRes(color: ThemeColor): Int = when (color) {
 }
 
 /**
- * `主題色` section popup: picks the button accent color. Like [LanguageSection] and
- * [UiScaleSection], the choice is committed when the popup closes, then applied immediately
- * by the root theme.
+ * `主題色` 區塊彈出視窗：選擇按鈕強調色。與 [LanguageSection]、[UiScaleSection] 相同，
+ * 選擇在彈出視窗關閉時提交，接著由根層主題立即套用。
  */
 @Composable
 internal fun ThemeColorSection(

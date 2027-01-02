@@ -15,18 +15,18 @@ import kotlinx.coroutines.channels.Channel
 import java.io.File
 
 /**
- * Coordinates the update flow:
+ * 協調更新流程：
  *
- * 1. [reconcile] checks whether a background DownloadManager download finished, verifies
- *    it, moves it into private storage and returns a verified pending update for the prompt.
- * 2. [checkForUpdate] only fetches the remote manifest and decides whether to offer a new
- *    download or an already verified APK. It never starts a download by itself.
- * 3. [startDownload] starts the download after the user chooses 立即更新 (foreground,
- *    resume-capable download into a `.part` file) or 後臺更新 (background DownloadManager).
- * 4. [watchForegroundDownload] runs the foreground download, reports progress/pause state,
- *    verifies the finished APK and reports Ready or Failed.
+ * 1. [reconcile] 檢查背景 DownloadManager 下載是否完成、驗證它、移到私有儲存空間，
+ *    並回傳已驗證的待安裝更新供提示使用。
+ * 2. [checkForUpdate] 只抓取遠端 manifest，決定要提供新下載或已驗證的 APK。
+ *    它本身絕不啟動下載。
+ * 3. [startDownload] 在使用者選擇立即更新（前景、可續傳下載到 `.part` 檔）或
+ *    後臺更新（背景 DownloadManager）後啟動下載。
+ * 4. [watchForegroundDownload] 執行前景下載、回報進度／暫停狀態、驗證完成的 APK，
+ *    並回報 Ready 或 Failed。
  *
- * Network and disk work always runs on [Dispatchers.IO]; failures never disturb the App.
+ * 網路與磁碟工作一律在 [Dispatchers.IO] 執行；失敗絕不影響 App。
  */
 internal object UpdateManager {
 
@@ -43,14 +43,14 @@ internal object UpdateManager {
         FETCH,
     }
 
-    /** Outcome of refreshing `update.json` before retrying a failed download. */
+    /** 在重試失敗的下載前重新整理 `update.json` 的結果。 */
     sealed interface RetryDecision {
         data class Download(val manifest: UpdateManifest) : RetryDecision
         data object UpToDate : RetryDecision
         data object Failed : RetryDecision
     }
 
-    /** Outcome of refreshing `update.json` right before a cached prompt starts downloading. */
+    /** 快取提示要開始下載前重新整理 `update.json` 的結果。 */
     sealed interface PreDownloadDecision {
         data class Download(val manifest: UpdateManifest) : PreDownloadDecision
         data class Replace(val manifest: UpdateManifest) : PreDownloadDecision
@@ -58,7 +58,7 @@ internal object UpdateManager {
         data object Failed : PreDownloadDecision
     }
 
-    /** Outcome of verifying a completed download against the freshest manifest. */
+    /** 以最新 manifest 驗證已完成下載的結果。 */
     private sealed interface DownloadCheck {
         data class Valid(val manifest: UpdateManifest) : DownloadCheck
         data class Invalid(
@@ -110,8 +110,8 @@ internal object UpdateManager {
     }
 
     /**
-     * Update prompt that can be shown immediately on launch (verified APK first, otherwise a
-     * late result deferred by the previous launch). Does not touch the network.
+     * 啟動時可立即顯示的更新提示（已驗證 APK 優先，否則使用上次啟動延後的晚到結果）。
+     * 不觸碰網路。
      */
     suspend fun cachedStartupState(
         context: Context,
@@ -124,8 +124,8 @@ internal object UpdateManager {
     }
 
     /**
-     * Fetches `update.json` and returns what the UI should show, or null when nothing is
-     * needed. [pending] is the verified APK returned by [reconcile], if any.
+     * 抓取 `update.json` 並回傳 UI 應該顯示的內容；不需要時回傳 null。
+     * [pending] 是 [reconcile] 回傳的已驗證 APK（若有）。
      */
     suspend fun checkForUpdate(context: Context, pending: PendingUpdate?): UpdateState? =
         withContext(Dispatchers.IO) {
@@ -133,9 +133,9 @@ internal object UpdateManager {
         }
 
     /**
-     * Called when the startup check finishes after the splash stopped waiting. Only an
-     * available update has to be written here; a verified pending APK was already persisted,
-     * and `checkForUpdate` itself clears an outdated deferred manifest on `up_to_date`.
+     * 啟動檢查在閃屏停止等待之後才完成時呼叫。只有可用更新需要寫在這裡；
+     * 已驗證的待安裝 APK 早就持久化了，而 `checkForUpdate` 本身會在 `up_to_date` 時
+     * 清除過期的延後 manifest。
      */
     suspend fun deferLateResult(context: Context, state: UpdateState?) {
         withContext(Dispatchers.IO) {
@@ -160,8 +160,8 @@ internal object UpdateManager {
     }
 
     /**
-     * Refreshes `update.json` after the user taps 立即更新 / 後臺更新 on a locally cached
-     * prompt. A changed remote manifest replaces the prompt instead of downloading stale data.
+     * 使用者在本機快取的提示上點立即更新／後臺更新後，重新整理 `update.json`。
+     * 遠端 manifest 若有變更，會取代提示，而不是下載過期的資料。
      */
     suspend fun resolveBeforeDownload(
         context: Context,
@@ -221,8 +221,7 @@ internal object UpdateManager {
     }
 
     /**
-     * Runs the foreground download until it finishes, fails or is cancelled. [onState] is
-     * called on the caller's coroutine context.
+     * 執行前景下載直到完成、失敗或取消。[onState] 會在呼叫端的協程 context 上呼叫。
      */
     suspend fun watchForegroundDownload(
         context: Context,
@@ -293,8 +292,8 @@ internal object UpdateManager {
                 continue
             }
 
-            // Resume immediately on the next attempt: reconnect (DNS/TLS/Range) may take a
-            // while, so do not leave the UI stuck on Paused until the first bytes arrive.
+            // 下次嘗試時立刻續傳：重新連線（DNS/TLS/Range）可能需要一點時間，
+            // 所以不要讓 UI 卡在 Paused 直到第一批位元組到達。
             val resumedBytes = partial.length().coerceIn(0L, total)
             emit(UpdateState.Downloading(manifest, resumedBytes, total))
             var lastEmitted = resumedBytes
@@ -332,9 +331,9 @@ internal object UpdateManager {
     }
 
     /**
-     * Re-fetches `update.json` before a retry so a changed manifest or APK does not keep
-     * retrying the stale URL / hash from the previous attempt. Failures are reported as
-     * [RetryDecision.Failed] instead of reusing the stale manifest.
+     * 重試前重新抓取 `update.json`，避免已變更的 manifest 或 APK 繼續重試
+     * 上一次的過期 URL／雜湊。失敗會回報為 [RetryDecision.Failed]，
+     * 而不是沿用過期的 manifest。
      */
     suspend fun resolveRetry(context: Context): RetryDecision =
         withContext(Dispatchers.IO) {
@@ -392,7 +391,7 @@ internal object UpdateManager {
                             return UpdateState.Idle(manifest)
                         }
 
-                        // Local pending is newer than the server manifest: keep it (no downgrade).
+                        // 本機待安裝版本比伺服器 manifest 新：保留它（不降級）。
                         else -> return UpdateState.Ready(pending)
                     }
                 }
@@ -401,7 +400,7 @@ internal object UpdateManager {
         }
     }
 
-    /** Remote unavailable: keep showing a verified APK or the newest local manifest. */
+    /** 遠端不可用：繼續顯示已驗證 APK 或最新的本機 manifest。 */
     private fun fallbackUpdateState(
         pending: PendingUpdate?,
         deferred: UpdateManifest?,
@@ -435,7 +434,7 @@ internal object UpdateManager {
         return manifest
     }
 
-    /** Last successful remote manifest, only when it still targets a newer version. */
+    /** 最後一次成功的遠端 manifest，且只在它仍指向較新版本時。 */
     private fun validCachedManifest(context: Context): UpdateManifest? {
         val manifest = UpdateStore.lastManifest(context) ?: return null
         if (manifest.versionCode <= BuildConfig.VERSION_CODE ||
@@ -549,9 +548,9 @@ internal object UpdateManager {
     }
 
     /**
-     * Re-fetches `update.json` when a download finishes so a manifest/APK rotation during the
-     * transfer does not stay pinned to the startup manifest. If the remote cannot be reached
-     * we keep verifying against [original] so an offline completion still works.
+     * 下載完成時重新抓取 `update.json`，避免傳輸期間 manifest／APK 輪替後
+     * 仍綁在啟動時的 manifest。若無法連上遠端，就繼續以 [original] 驗證，
+     * 讓離線完成也能運作。
      */
     private fun checkDownloadedWithFreshManifest(
         context: Context,
@@ -587,8 +586,8 @@ internal object UpdateManager {
             "reason" to check.reason,
         )
         return if (check.offerNewManifest) {
-            // The remote manifest changed while downloading; let the UI offer the fresh
-            // manifest instead of retrying the stale hash forever.
+            // 下載期間遠端 manifest 改變了；讓 UI 提供新的 manifest，
+            // 而不是永遠重試過期的雜湊。
             UpdateState.Idle(check.manifest)
         } else {
             UpdateState.Failed(check.manifest, FailureReason.VERIFY)
@@ -653,12 +652,12 @@ internal object UpdateManager {
                 UpdateDownloader.externalApkFile(context, manifest).delete()
             }
 
-            // STATUS_PENDING / STATUS_RUNNING / STATUS_PAUSED: wait for a later launch.
+            // STATUS_PENDING / STATUS_RUNNING / STATUS_PAUSED：等之後的啟動。
             else -> Unit
         }
     }
 
-    /** Returns null when the file passes every check, otherwise a short failure reason. */
+    /** 檔案通過所有檢查時回傳 null，否則回傳簡短的失敗原因。 */
     private fun verifyDownloaded(
         context: Context,
         file: File,

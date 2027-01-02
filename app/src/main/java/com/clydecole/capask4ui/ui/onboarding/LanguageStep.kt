@@ -60,25 +60,24 @@ import com.clydecole.capask4ui.ui.LocalCapAskColors
 import com.clydecole.capask4ui.ui.noRippleClickable
 
 /**
- * Page 1: interface language. Choosing a language applies immediately so the rest of the guide
- * (and this card itself) switches on the spot; the choice is also saved for later launches.
+ * 第 1 頁：介面語言。選擇語言會立即套用，讓引導的其餘部分（以及這張卡片本身）當場切換；
+ * 選擇也會儲存供之後啟動使用。
  *
- * Each language is a full-width row: the flag sits unframed on the far left, while a bordered box
- * holds the native name + English subtitle on the left and a radio marker on the right. The
- * selected box gets a dark outline and a check that scales in; everything else stays motion-only
- * (no ripple, no filled checkbox). The title tile shows the same language-exchange icon for every
- * language instead of a per-language 文 / US / DE glyph.
+ * 每個語言是一整列：國旗不帶外框放在最左邊，右邊的有框方塊左側放母語名稱 + 英文副標題，
+ * 右側放單選標記。選中的方塊會加上深色外框與縮放出現的勾勾；其餘維持純動效
+ * （沒有 ripple、沒有填色核取方塊）。標題磚對每個語言都顯示相同的語言交換圖示，
+ * 而不是各語言的 文／US／DE 字形。
  *
- * Text changes animate instead of snapping: the old copy fades out towards the direction of
- * travel, then the new title and body slide in one after the other with a subtle scale-up.
+ * 文字變更以動畫呈現而不是直接跳換：舊文案朝行進方向淡出，接著新標題與內容
+ * 一前一後滑入，並帶一點縮放。
  */
 @Composable
 internal fun LanguageStep(selected: UiLanguage, onSelect: (UiLanguage) -> Unit) {
     val colors = LocalCapAskColors.current
     val context = LocalContext.current
     val options = UiLanguage.entries
-    // Resolve each language's own title/body up front so the exiting copy still shows the old
-    // language while the incoming copy is already localised to the new one.
+    // 事先解析每個語言自己的標題／內容，讓退場文案仍顯示舊語言，
+    // 而進場文案已經是新的語言。
     val copy = remember(context) {
         options.associateWith { language ->
             val resources = AppResources.resources(context, language)
@@ -272,9 +271,8 @@ private fun UiLanguage.subtitle(): String = when (this) {
 }
 
 /**
- * Direction-aware copy transition: exiting text drifts and fades away to the trailing side,
- * while the incoming text slides in from the side the selection moved towards, with a slight
- * scale so it feels like it settles into place.
+ * 方向感知的文案轉場：退場文字朝尾端方向飄移並淡出，進場文字則從選擇移動的方向
+ * 滑入，並帶輕微縮放，讓它像穩穩落定。
  */
 private fun languageTextTransition(
     forward: Boolean,
@@ -320,8 +318,8 @@ private fun languageTextTransition(
 private data class LanguageCopy(val title: String, val body: String)
 
 /**
- * Reserve enough vertical space for the longest copy so switching languages does not resize the
- * card and make the language rows below jump.
+ * 為最長的文案預留足夠的垂直空間，讓切換語言時卡片不會改變高度、
+ * 下方的語言列也不會跳動。
  */
 //private val LanguageTitleMinHeight = 36.dp
 private val LanguageBodyMinHeight = 40.dp

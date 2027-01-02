@@ -72,10 +72,10 @@ fun localChoice(key: String, fallback: String, allowed: Set<String>): String {
 }
 
 /**
- * Managed-AI build: the settings screen hides the AI cards and [SettingsStore] ignores every
- * saved value, so the APK's endpoint / model / key are the only ones that can be used.
- * A managed build has to carry the key itself (a release build with an empty key would be
- * unusable), which also means the key is extractable from the APK — see AGENTS.md.
+ * 受管 AI 版本：設定頁隱藏 AI 卡片，[SettingsStore] 忽略所有已儲存的值，
+ * 所以只有 APK 內的端點／模型／key 可以使用。
+ * 受管版本必須自帶 key（空的 key 的 release 版本無法使用），
+ * 這也代表 key 可以從 APK 取出 — 見 AGENTS.md。
  */
 val aiConfigLocked = localBoolean("AI_CONFIG_LOCKED")
 
@@ -87,12 +87,11 @@ if (aiConfigLocked && localValue("AI_API_KEY") == null) {
 }
 
 /**
- * The API key never reaches the dex as text: it is XOR-ed with [AI_KEY_PAD] and Base64-encoded
- * into `BuildConfig.AI_KEY_ENCODED`, and `config/BuildSecrets.kt` decodes it at runtime.
+ * API key 絕不以文字形式進入 dex：它會與 [AI_KEY_PAD] 做 XOR 再 Base64 編碼成
+ * `BuildConfig.AI_KEY_ENCODED`，並由 `config/BuildSecrets.kt` 在執行期解碼。
  *
- * This is obfuscation, not protection — the padding ships inside the APK and the key can be
- * recovered by anyone who reads the decode path. It only defeats `strings classes*.dex` and a
- * one-click jadx search for "sk-".
+ * 這是混淆，不是保護 — 填充字串跟著 APK 出貨，任何人讀過解碼路徑都能還原 key。
+ * 它只能擋下 `strings classes*.dex` 與一鍵 jadx 搜尋 "sk-"。
  */
 val AI_KEY_PAD = "capask4ui-v1-obfuscation-pad"
 
@@ -106,10 +105,10 @@ fun encodeApiKey(raw: String): String {
     return Base64.getEncoder().encodeToString(xored)
 }
 
-// Release signing. The keystore and its password live outside version control
-// (keystore/ is gitignored and the RELEASE_* entries sit in local.properties).
-// When they are missing — a fresh clone, CI without secrets — the release build
-// is left unsigned instead of breaking the whole configuration.
+// Release 簽章。keystore 與密碼不在版本控制內
+// （keystore/ 已列入 gitignore，RELEASE_* 放在 local.properties）。
+// 缺少它們時 — 全新 clone、沒有 secrets 的 CI — release 版本會保持未簽章，
+// 而不是讓整個設定壞掉。
 val releaseStoreFile: File? = localValue("RELEASE_STORE_FILE")
     ?.let { rootProject.file(it) }
     ?.takeIf { it.isFile }
@@ -148,7 +147,7 @@ val defaultKeyDoublePressMs = localChoiceInt(
     listOf(200, 250, 300, 400),
 )
 
-// Update manifest URL (JSON). Empty means the in-app update check is disabled.
+// 更新 manifest 的 URL（JSON）。空字串代表停用 App 內更新檢查。
 val updateManifestUrl = localString("UPDATE_MANIFEST_URL", "")
 
 android {
@@ -160,8 +159,8 @@ android {
         applicationId = "com.clydecole.capask4ui"
         minSdk = 26
         targetSdk = 37
-        // Version strategy: bump versionCode by 1 for every release; the update manifest must
-        // carry a higher versionCode for clients to offer the update. versionName is semver.
+        // 版本策略：每次 release 把 versionCode 加 1；更新 manifest 必須帶有更高的
+        // versionCode，用戶端才會提供更新。versionName 採 semver。
         versionCode = 2
         versionName = "0.1.2"
 
@@ -211,19 +210,19 @@ android {
     }
 
     buildTypes {
-        // The key from local.properties is a debug convenience only. Release builds must never
-        // embed a real key: the user enters it in 設定 and it is sealed by Android Keystore.
-        // The one exception is a managed build (AI_CONFIG_LOCKED=true): the settings fields are
-        // gone, so the key has to travel inside the APK — Base64(XOR), never plain text.
+        // local.properties 的 key 只是 debug 的方便措施。Release 版本絕不能內嵌真正的 key：
+        // 使用者在設定輸入，並由 Android Keystore 封裝。唯一的例外是受管版本
+        // （AI_CONFIG_LOCKED=true）：設定欄位不存在，所以 key 必須隨 APK 出貨 —
+        // 用 Base64(XOR)，絕不用明文。
         debug {
             buildConfigField("String", "AI_KEY_ENCODED", "\"${encodeApiKey(localValue("AI_API_KEY").orEmpty())}\"")
         }
         release {
             val rawKey = if (aiConfigLocked) localValue("AI_API_KEY").orEmpty() else ""
             buildConfigField("String", "AI_KEY_ENCODED", "\"${encodeApiKey(rawKey)}\"")
-            // R8: shrink + rename classes/members. It does not encrypt string constants, so the
-            // Base64 blob below stays in the dex — but it contains no "sk-", which is the point
-            // of encodeApiKey(). See AGENTS.md.
+            // R8：縮減 + 重新命名類別／成員。它不會加密字串常數，所以
+            // 下方的 Base64 blob 仍會留在 dex 裡 — 但它不含 "sk-"，這正是
+            // encodeApiKey() 的重點。見 AGENTS.md。
             isMinifyEnabled = false
             isShrinkResources = false
             proguardFiles(

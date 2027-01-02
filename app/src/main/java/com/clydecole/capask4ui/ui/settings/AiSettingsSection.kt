@@ -7,11 +7,10 @@ import com.clydecole.capask4ui.ui.AiSettingsBody
 import com.clydecole.capask4ui.ui.AiSettingsState
 
 /**
- * `AI 設定` on the settings page.
+ * 設定頁上的 `AI 設定`。
  *
- * The card itself lives in `ui/AiSettings.kt` because the main screen shows the exact same
- * fields in its own popup; this file only wraps that body in the settings page's section
- * popup so every section has one obvious place on this screen.
+ * 卡片本身放在 `ui/AiSettings.kt`，因為主畫面也在自己的彈出視窗顯示完全相同的欄位；
+ * 這個檔案只把該內容包進設定頁的區塊彈出視窗，讓每個區塊在這個畫面上都有明確的位置。
  */
 @Composable
 internal fun AiSettingsSection(

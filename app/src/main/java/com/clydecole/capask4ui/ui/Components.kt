@@ -67,12 +67,11 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.coroutineScope
 
 /**
- * `Modifier.clickable` **without** an indication.
+ * **沒有**指示效果的 `Modifier.clickable`。
  *
- * This app's feedback is motion only, but plain `clickable` still draws the Material ripple,
- * which reads as a grey flash on light surfaces — invisible on the dark pill buttons, very
- * visible on the segmented selector. Use this for every tappable surface that is not a
- * [PillSurface] (which already has the press animation).
+ * 本 App 的回饋以動效為主，但一般 `clickable` 仍會畫出 Material ripple，
+ * 在淺色表面上像一道灰閃 — 深色 Pill 按鈕上看不出來，分段選擇器上卻非常明顯。
+ * 所有不是 [PillSurface]（已有按壓動畫）的可點擊表面都應使用這個。
  */
 @Composable
 internal fun Modifier.noRippleClickable(
@@ -81,7 +80,7 @@ internal fun Modifier.noRippleClickable(
     interactionSource: MutableInteractionSource? = null,
     onClick: () -> Unit,
 ): Modifier {
-    // Always call `remember` in the same slot, whatever the caller passes.
+    // 無論呼叫端傳什麼，都要在同一個 slot 呼叫 `remember`。
     val fallback = remember { MutableInteractionSource() }
     val source = interactionSource ?: fallback
     return clickable(
@@ -94,8 +93,8 @@ internal fun Modifier.noRippleClickable(
 }
 
 /**
- * Pill button with motion-only feedback: one click plays a 90ms dip to 96% and springs
- * back. No tint, no ripple — that was removed on purpose.
+ * 只有動效回饋的 Pill 按鈕：點一下會播 90ms 縮到 96% 再彈回。
+ * 沒有變色、沒有 ripple — 那是刻意移除的。
  */
 @Composable
 private fun PillSurface(
@@ -116,11 +115,11 @@ private fun PillSurface(
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val scale = remember { Animatable(1f) }
-    // Squash is applied on top of scale: the pill gets a touch wider and flatter, which
-    // reads as a real "press" instead of a plain zoom.
+    // 在縮放之上再套用壓扁：pill 會稍微變寬變扁，
+    // 讀起來像真正的「按壓」而不是單純縮放。
     val squash = remember { Animatable(0f) }
-    // Disabled is the only state that touches opacity; animate it so enabling a button
-    // (e.g. 開始使用 after 橫幅 is confirmed) reads as a fade-in, not a jump.
+    // 停用是唯一會動到透明度的狀態；用動畫呈現，讓啟用按鈕
+    // （例如確認橫幅後的「開始使用」）是淡入而不是跳變。
     val surfaceAlpha by animateFloatAsState(
         targetValue = if (enabled) 1f else DisabledAlpha,
         animationSpec = tween(StatusMillis),
@@ -184,9 +183,9 @@ private fun PillSurface(
 }
 
 /**
- * Switch with motion-only feedback: only the thumb slides. Material's `Switch` tints its
- * track and turns it green-ish when on, which is exactly the colour change the user rejected,
- * so this keeps one track colour and one thumb colour in both states.
+ * 只有動效回饋的開關：只有滑塊會移動。Material 的 `Switch` 會替軌道染色、
+ * 開啟時變偏綠，那正是使用者否決的顏色變化，所以這個開關在兩種狀態下
+ * 都維持同一種軌道顏色與同一種滑塊顏色。
  */
 @Composable
 internal fun MotionToggle(
@@ -232,44 +231,42 @@ private val TogglePadding = 3.dp
 private val ToggleTravel = MotionToggleWidth - TogglePadding * 2 - ToggleThumb
 
 /**
- * Comes back a little too fast and overshoots ~2%, which is what makes the tap feel springy
- * rather than rubbery. Keep the damping low; a calm spring looks dead on a pill button.
+ * 回彈稍微偏快並過衝約 2%，讓點擊感覺有彈性而不是軟綿綿。
+ * 阻尼保持低；太冷靜的彈簧在 pill 按鈕上會像死掉一樣。
  */
 private val ReturnSpring = spring<Float>(
     dampingRatio = 0.36f,
     stiffness = 700f,
 )
 
-/** Fast start, slow finish — the finger is already gone, so the dip must feel immediate. */
+/** 快起慢收 — 手指已經離開了，所以下壓必須感覺即時。 */
 private val DipEasing = FastOutLinearInEasing
 
-/** How far the control shrinks during the click animation. */
+/** 點擊動畫中控制項縮小的幅度。 */
 private const val PressedScale = 0.95f
 
-/** Extra horizontal stretch / vertical squash while pressed (fraction of size). */
+/** 按壓時額外的水平拉伸／垂直壓扁（佔尺寸比例）。 */
 private const val SquashAmount = 0.035f
 
-/** How long the shrink takes; a click always plays this in full. */
+/** 縮小持續的時間；一次點擊一定會完整播完。 */
 private const val DipMillis = 70
 
-/** Opacity of a control that cannot be tapped. */
+/** 無法點擊的控制項透明度。 */
 private const val DisabledAlpha = 0.35f
 
-/** White panel with a 1dp border and 16dp corners — the basic "card" of this app. */
+/** 白底面板，1dp 邊框與 16dp 圓角 — 本 App 的基本「卡片」。 */
 @Composable
 internal fun SectionCard(
     title: String = "",
     modifier: Modifier = Modifier,
     /**
-     * Replaces the plain [title] when the heading itself has to animate (the 服務狀態 card
-     * swaps to 「CapAsk 正在運行中」). Render the text with [SectionCardTitle] so both paths look
-     * identical.
+     * 當標題本身需要動畫時取代單純的 [title]（服務狀態卡片會換成「CapAsk 正在運行中」）。
+     * 文字用 [SectionCardTitle] 繪製，讓兩條路徑外觀一致。
      */
     titleContent: (@Composable () -> Unit)? = null,
     /**
-     * Optional edge-to-edge strip under the content, e.g. the 佔用空間 line of the 用戶日誌 card.
-     * The tint and the 20dp side padding are applied here so all footers line up; the footer
-     * supplies its own vertical padding.
+     * 內容下方選填的滿版區塊，例如用戶日誌卡片的「佔用空間」那行。
+     * 底色與 20dp 左右內距在這裡套用，讓所有頁尾對齊；頁尾自行提供上下內距。
      */
     footer: (@Composable () -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit,
@@ -287,9 +284,9 @@ internal fun SectionCard(
                 start = 20.dp,
                 end = 20.dp,
                 top = 20.dp,
-                // Without a footer the card keeps its usual 20dp bottom inset. With a footer
-                // the strip sits right under the content, so the 20dp bottom would read as a
-                // stray white gap (the last row already carries its own padding).
+                // 沒有頁尾時卡片維持平常的 20dp 底部內距。有頁尾時
+                // 區塊緊貼內容下方，若再加 20dp 底部會變成
+                // 多出來的白色空隙（最後一列已自帶內距）。
                 bottom = if (footer == null) 20.dp else 0.dp,
             ),
         ) {
@@ -316,7 +313,7 @@ internal fun SectionCard(
     }
 }
 
-/** A `SectionCard` heading. `internal` so an animating title can reuse the exact same style. */
+/** `SectionCard` 的標題。設為 `internal` 讓有動畫的標題能重用完全相同的樣式。 */
 @Composable
 internal fun SectionCardTitle(text: String) {
     Text(
@@ -382,11 +379,11 @@ internal fun SecondaryButton(
 }
 
 /**
- * Destructive action (「恢復預設值」).
+ * 破壞性動作（「恢復預設值」）。
  *
- * Soft `dangerContainer` fill with `onDangerContainer` text, *not* a solid red block: next to
- * the near-black primary button a saturated red looked garish. The tinted pill still reads as
- * red in both themes (light #FDECEC / #B42318, dark #3A1D1F / #FCA5A5) without shouting.
+ * 用柔和的 `dangerContainer` 底色配 `onDangerContainer` 文字，*不是*實心紅塊：
+ * 放在近黑色的主按鈕旁邊，飽和紅顯得太刺眼。這個上色的 pill 在兩種主題下
+ * 仍看得出是紅色（淺色 #FDECEC / #B42318，深色 #3A1D1F / #FCA5A5），又不會太搶眼。
  */
 @Composable
 internal fun DangerButton(
@@ -406,7 +403,7 @@ internal fun DangerButton(
     )
 }
 
-/** Full-width card-style button with red text (「恢復預設值」 on the settings page). */
+/** 全寬卡片風格按鈕、紅字（設定頁的「恢復預設值」）。 */
 @Composable
 internal fun PanelDangerButton(
     text: String,
@@ -427,15 +424,15 @@ internal fun PanelDangerButton(
     )
 }
 
-/** Diameter of the round icon buttons (the settings 「返回」 arrow). */
+/** 圓形圖示按鈕的直徑（設定頁的「返回」箭頭）。 */
 internal val CircleButtonSize = 56.dp
 
 /**
- * Round, icon-only button — the settings 「返回」 arrow.
+ * 圓形純圖示按鈕 — 設定頁的「返回」箭頭。
  *
- * A circle on purpose: a lone arrow inside a wide pill reads as a button that lost its label.
- * Press feedback is the same motion-only squash + dip as [PillSurface] — no ripple, no colour
- * change, and the icon is drawn large so the target is obvious without text.
+ * 刻意做成圓形：寬 pill 裡只有一個箭頭會像少了標籤的按鈕。
+ * 按壓回饋與 [PillSurface] 相同，只有壓扁 + 下壓的動效 — 沒有 ripple、沒有變色，
+ * 圖示畫得夠大，不用文字也能看出是可點的目標。
  */
 @Composable
 internal fun CircleIconButton(
@@ -444,11 +441,11 @@ internal fun CircleIconButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     diameter: Dp = CircleButtonSize,
-    /** `null` = the neutral control grey; pass `colors.panel` to match the cards. */
+    /** `null` = 中性的控制項灰色；傳 `colors.panel` 可與卡片一致。 */
     containerColor: Color? = null,
-    /** `null` = `onControl`. */
+    /** `null` = `onControl`。 */
     contentColor: Color? = null,
-    /** Drawn 1dp inside the edge, like the cards, so a white circle still has an outline. */
+    /** 像卡片一樣畫在邊緣內縮 1dp，讓白色圓形仍有外框。 */
     borderColor: Color? = null,
     enabled: Boolean = true,
 ) {
@@ -505,15 +502,15 @@ internal fun CircleIconButton(
         Icon(
             imageVector = icon,
             contentDescription = contentDescription,
-            // ~26dp arrow in a 56dp circle: big enough to read at a glance, small enough to
-            // keep a real touch margin around it.
+            // 56dp 圓形內約 26dp 的箭頭：大到一眼能看清，又小到
+            // 周圍保有實際的觸控邊距。
             modifier = Modifier.size(diameter * 0.46f),
             tint = tint,
         )
     }
 }
 
-/** Small pill button, used for "設定", "返回" and inline actions. */
+/** 小型 pill 按鈕，用於「設定」、「返回」與行內動作。 */
 @Composable
 internal fun PillButton(
     text: String,
@@ -537,8 +534,8 @@ internal fun PillButton(
 }
 
 /**
- * Text-only action (e.g. 「恢復預設值」). Still goes through [PillSurface] so it gets the same
- * press animation and **no** ripple — never revert it to `TextButton`.
+ * 純文字動作（例如「恢復預設值」）。仍然經過 [PillSurface]，所以有相同的按壓動畫
+ * 且**沒有** ripple — 絕不要改回 `TextButton`。
  */
 @Composable
 internal fun PlainTextButton(
@@ -559,7 +556,7 @@ internal fun PlainTextButton(
     )
 }
 
-/** Solid dark pill used for inline "立即開啟"-style actions. */
+/** 實心深色 pill，用於行內「立即開啟」類動作。 */
 @Composable
 internal fun ActionPill(text: String, onClick: () -> Unit) {
     val colors = LocalCapAskColors.current
@@ -600,15 +597,15 @@ internal fun StatusPill(
 }
 
 /**
- * One line of the status card: state dot, label, state pill and an optional inline action
- * that disappears once the thing it opens is switched on.
+ * 狀態卡片的一行：狀態圓點、標籤、狀態 pill，以及選填的行內動作
+ * （它開啟的東西一開啟後就會消失）。
  */
 /**
- * One line of the status card: state dot, label, state pill and an optional inline action
- * that disappears once the thing it opens is switched on.
+ * 狀態卡片的一行：狀態圓點、標籤、狀態 pill，以及選填的行內動作
+ * （它開啟的東西一開啟後就會消失）。
  *
- * Everything animates when the state flips: the dot cross-fades red → green, the pill pops
- * (scale + fade), and the action pill shrinks away instead of vanishing.
+ * 狀態翻轉時所有東西都有動畫：圓點由紅交叉淡入到綠、pill 彈出（縮放 + 淡入），
+ * 動作 pill 則是縮小消失而不是直接不見。
  */
 @Composable
 internal fun StatusRow(
@@ -683,7 +680,7 @@ internal fun StatusRow(
     }
 }
 
-/** Duration of the status row's state-change animation. */
+/** 狀態列狀態變化動畫的持續時間。 */
 private const val StatusMillis = 200
 
 /** "1 開啟無障礙 → 2 允許通知 → 3 按音量鍵" strip. */
@@ -744,7 +741,7 @@ private fun StepChip(index: Int, label: String, modifier: Modifier = Modifier) {
     }
 }
 
-/** Info row with a chevron; tapping it opens the settings screen. */
+/** 帶箭頭的資訊列；點擊會開啟設定頁。 */
 @Composable
 internal fun ChevronRow(
     label: String,
@@ -782,7 +779,7 @@ internal fun ChevronRow(
     }
 }
 
-/** Tappable settings row: label on the left, current value and a chevron on the right. */
+/** 可點的設定列：左邊標籤，右邊目前值與箭頭。 */
 @Composable
 internal fun SettingRow(
     label: String,
@@ -819,8 +816,8 @@ internal fun SettingRow(
 }
 
 /**
- * The test-notification control. One button expands into "正確通知 / 不正確通知" and
- * merges back into a single button afterwards.
+ * 測試通知控制項。一顆按鈕會展開成「正確通知 / 不正確通知」，
+ * 之後再合併回單一按鈕。
  */
 @Composable
 internal fun TestNotificationSwitch(

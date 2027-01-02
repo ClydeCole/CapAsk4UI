@@ -18,11 +18,11 @@ import kotlin.math.max
 import kotlin.math.roundToInt
 
 /**
- * A screenshot shrunk and JPEG-encoded for upload.
+ * 縮小並以 JPEG 編碼、準備上傳的截圖。
  *
- * [jpeg] is the exact bytes that go into `image_url` (after base64 encoding in `AiClient`).
- * Keeping the raw JPEG — not the base64 string — lets the UI show the same image that was sent
- * and keeps the in-memory copy ~33% smaller.
+ * [jpeg] 就是放進 `image_url` 的原始位元組（在 `AiClient` 裡才做 base64 編碼）。
+ * 保留原始 JPEG — 而不是 base64 字串 — 讓 UI 能顯示實際送出的同一張圖，
+ * 也讓記憶體中的副本小約 33%。
  */
 data class ScreenCapture(
     val jpeg: ByteArray,
@@ -32,20 +32,20 @@ data class ScreenCapture(
     val bytes: Int get() = jpeg.size
 }
 
-/** A screenshot failure the user can act on; the message is shown in an error notification. */
+/** 使用者能據以處理的截圖失敗；訊息會顯示在錯誤通知中。 */
 class ScreenCaptureException(message: String) : Exception(message)
 
 /**
- * Grabs the current screen through the accessibility service — no MediaProjection consent
- * dialog, no root, no adb. Requires API 30 and `android:canTakeScreenshot="true"` in
- * `res/xml/accessibility_service_config.xml`.
+ * 透過無障礙服務抓取目前畫面 — 不需要 MediaProjection 同意對話框、不需要 root、不需要 adb。
+ * 需要 API 30，且 `res/xml/accessibility_service_config.xml` 內要有
+ * `android:canTakeScreenshot="true"`。
  *
- * The hardware buffer is copied into a software bitmap because `Bitmap.compress()` cannot read
- * a hardware bitmap, then scaled so the longest edge is [MAX_LONG_EDGE] px. A full-resolution
- * ARGB copy of a 1240x2772 screen is ~13 MB, so the copy is recycled before returning.
+ * 硬體緩衝區會先複製成軟體 bitmap，因為 `Bitmap.compress()` 無法讀取硬體 bitmap，
+ * 接著再縮放到最長邊為 [MAX_LONG_EDGE] px。1240x2772 螢幕的全解析度 ARGB 副本約 13 MB，
+ * 所以回傳前會回收該副本。
  */
 object ScreenshotCapturer {
-    /** Longest edge of the uploaded image. 1280 keeps text readable and the upload small. */
+    /** 上傳圖片的最長邊。1280 讓文字保持清晰，同時讓上傳量維持精簡。 */
     private const val MAX_LONG_EDGE = 1280
 
     private const val JPEG_QUALITY = 80
@@ -57,8 +57,8 @@ object ScreenshotCapturer {
             )
         }
         if (!canTakeScreenshots(service)) {
-            // The capability comes from the XML config, so a service enabled before that
-            // attribute was added keeps the old, screenshot-less info until it is re-enabled.
+            // 這項能力來自 XML 設定，所以在該屬性加入前就啟用的服務，會一直維持舊的、
+            // 沒有截圖能力的資訊，直到重新啟用服務為止。
             throw ScreenCaptureException(
                 AppResources.string(R.string.capture_error_no_permission)
             )
@@ -85,8 +85,8 @@ object ScreenshotCapturer {
                     override fun onSuccess(result: AccessibilityService.ScreenshotResult) {
                         val buffer = result.hardwareBuffer
                         val bitmap = try {
-                            // wrapHardwareBuffer() keeps the buffer alive; copy it out first,
-                            // then close the buffer. The copy is a normal software bitmap.
+                            // wrapHardwareBuffer() 會讓緩衝區保持存活；先複製出來，
+                            // 再關閉緩衝區。複製出來的是一般軟體 bitmap。
                             Bitmap.wrapHardwareBuffer(buffer, result.colorSpace)
                                 ?.copy(Bitmap.Config.ARGB_8888, false)
                         } finally {
@@ -100,7 +100,7 @@ object ScreenshotCapturer {
                                 )
                             )
                         } else if (!continuation.isActive) {
-                            // Cancelled while the system was taking the shot: do not leak it.
+                            // 系統截圖途中被取消：不要讓它洩漏。
                             bitmap.recycle()
                         } else {
                             continuation.resume(bitmap)

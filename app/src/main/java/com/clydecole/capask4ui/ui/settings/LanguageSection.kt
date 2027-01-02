@@ -10,9 +10,8 @@ import com.clydecole.capask4ui.R
 import com.clydecole.capask4ui.config.UiLanguage
 
 /**
- * `語言` section popup: picks the UI language. Like [UiScaleSection] and [RefreshRateSection],
- * the choice is deferred until the popup closes so the page behind it does not change language
- * while the user is still deciding.
+ * `語言` 區塊彈出視窗：選擇介面語言。與 [UiScaleSection]、[RefreshRateSection] 一樣，
+ * 選擇會延到彈出視窗關閉才套用，讓後方的頁面不會在使用者還在考慮時就切換語言。
  */
 @Composable
 internal fun LanguageSection(

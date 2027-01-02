@@ -69,12 +69,12 @@ import com.clydecole.capask4ui.ui.noRippleClickable
 import kotlin.math.abs
 
 /**
- * The extra setting that belongs to a switch: it grows open when the switch is on and shrinks
- * away when it is off, so turning the switch on visibly earns the user something.
+ * 附屬於某個開關的額外設定：開關開啟時展開、關閉時收合，
+ * 讓開啟開關確實能讓使用者看到多出東西。
  *
- * **Pass exactly one child.** `AnimatedVisibility` measures every child with the same
- * constraints and places them all at (0,0), so two loose siblings would render on top of each
- * other (the 雙擊間隔 label ended up under its own selector). Wrap the content in a `Column`.
+ * **只能傳一個子節點。** `AnimatedVisibility` 會用相同限制量測每個子節點，
+ * 並全部放在 (0,0)，所以兩個分散的兄弟節點會疊在一起
+ * （雙擊間隔標籤就曾跑到自己的選擇器底下）。請把內容包在 `Column` 裡。
  */
 @Composable
 internal fun RevealBlock(visible: Boolean, content: @Composable () -> Unit) {
@@ -94,18 +94,17 @@ internal fun RevealBlock(visible: Boolean, content: @Composable () -> Unit) {
 }
 
 /**
- * A section's popup: the same card language as the rest of the app, floating over the settings
- * page. It closes on scrim tap, back gesture or the 完成 pill, and its body scrolls — the
- * 按鍵綁定 popup alone is taller than any phone screen.
+ * 區塊的彈出視窗：與 App 其餘部分相同的卡片語言，浮在設定頁上方。
+ * 點遮罩、返回手勢或按完成 pill 都會關閉，內容可捲動 — 光是按鍵綁定彈出視窗
+ * 就比任何手機螢幕都高。
  *
- * Rendering nothing while [open] is false lets the caller keep the popup next to the entry it
- * belongs to instead of hoisting every section's body up to the top of the screen.
+ * [open] 為 false 時什麼都不畫，讓呼叫端可以把彈出視窗留在對應入口旁邊，
+ * 不必把每個區塊的內容都提到畫面頂端。
  *
- * When [anchorTopOnResize] is true the card's top edge stays where it opened while its content
- * height changes, so a section revealed at the bottom grows downward instead of recentering
- * the whole card and moving the content above it. [revealedHeightPx] is the height of that
- * bottom reveal when it is currently composed; it lets an already-expanded popup open at the
- * same top position it would have had while collapsed.
+ * [anchorTopOnResize] 為 true 時，卡片頂緣會在內容高度改變時停在開啟的位置，
+ * 讓底部展開的區塊往下長，而不是把整張卡片重新置中、連帶移動上方內容。
+ * [revealedHeightPx] 是目前已 compose 的底部展開區高度；它讓已展開的彈出視窗
+ * 能以收合時相同的頂端位置開啟。
  */
 @Composable
 internal fun SettingsSectionCard(
@@ -136,7 +135,7 @@ internal fun SettingsSectionCard(
         onDismissRequest = onDismiss,
         properties = DialogProperties(
             usePlatformDefaultWidth = false,
-            // Handle the IME inset ourselves (imePadding below), exactly like the page does.
+            // 自己處理 IME inset（下方用 imePadding），與頁面的做法完全相同。
             decorFitsSystemWindows = false,
         ),
     ) {
@@ -146,10 +145,10 @@ internal fun SettingsSectionCard(
                     .fillMaxSize()
                     .imePadding(),
             ) {
-                // A tap on the dim area closes the popup. A Compose dialog only cancels touches
-                // *outside its window*, and this window is full screen, so the scrim needs its own
-                // click handler. The card below consumes its own taps, so tapping empty space
-                // inside it (e.g. under the last row) keeps it open.
+                // 點變暗區域會關閉彈出視窗。Compose 對話框只會取消
+                // *視窗外面*的觸控，而這個視窗是全螢幕，所以遮罩需要自己的點擊處理。
+                // 下方卡片會消耗自己的點擊，因此點卡片內的空白處
+                // （例如最後一列下方）會保持開啟。
                 Box(
                     modifier = Modifier
                         .matchParentSize()
@@ -210,9 +209,8 @@ internal fun SettingsSectionCard(
 }
 
 /**
- * Places the section card centered when it opens. With [anchorTopOnResize] the opening top
- * edge is kept as the card grows/shrinks; it only gives way upward if growth would otherwise
- * push the card past the bottom edge of the dialog.
+ * 開啟時把區塊卡片置中。啟用 [anchorTopOnResize] 時，卡片放大／縮小時
+ * 會保留開啟時的頂緣；只有在成長會把卡片推超過對話框底部時才往上讓位。
  */
 @Composable
 private fun SectionCardPlacement(
@@ -220,8 +218,8 @@ private fun SectionCardPlacement(
     revealedHeightPx: () -> Int,
     content: @Composable () -> Unit,
 ) {
-    // Plain holder (not state): written once from the measure pass and read on later passes,
-    // so a height animation does not trigger extra recompositions.
+    // 普通持有者（不是 state）：在量測階段寫入一次，之後的階段讀取，
+    // 讓高度動畫不會觸發多餘的 recomposition。
     val anchor = remember(anchorTopOnResize) { TopAnchor() }
     Layout(
         modifier = Modifier.fillMaxSize(),
@@ -235,8 +233,8 @@ private fun SectionCardPlacement(
             centeredTop
         } else {
             val openedTop = anchor.topPx ?: run {
-                // If the popup opens with the bottom reveal already shown, center the card as
-                // if that reveal were not there so its top matches the collapsed position.
+                // 若彈出視窗開啟時底部展開區已經顯示，就以沒有該展開區的方式置中卡片，
+                // 讓它的頂端與收合時的位置一致。
                 val collapsedHeight =
                     (placeable.height - revealedHeightPx()).coerceAtLeast(0)
                 ((constraints.maxHeight - collapsedHeight) / 2)
@@ -259,18 +257,17 @@ private class TopAnchor {
 }
 
 /**
- * Horizontal segmented selector: one neutral thumb slides to the chosen segment.
+ * 水平分段選擇器：一個中性滑塊滑到選中的分段。
  *
- * The selection is shown by **movement only** — one text colour in both states, because the
- * user explicitly rejected colour changes on tap. That is also why the thumb is `control` and
- * not `primary`: a dark thumb would force white text, i.e. a colour change.
+ * 選擇只以**移動**表示 — 兩種狀態用同一種文字顏色，因為使用者明確否決了
+ * 點擊時的顏色變化。這也是滑塊用 `control` 而非 `primary` 的原因：
+ * 深色滑塊會逼得文字變白，也就是顏色變化。
  *
- * [onLongPress] is optional and only the 按鍵綁定 action selector passes it: holding a segment
- * reveals what it does, and [onPressEnd] takes it away again on release. `combinedClickable`
- * with a null `indication` keeps the no-ripple rule.
+ * [onLongPress] 是選填的，只有按鍵綁定的動作選擇器會傳：按住某段會顯示它做什麼，
+ * 放開時由 [onPressEnd] 收回。`combinedClickable` 搭配 null `indication` 維持無 ripple 規則。
  *
- * Sliding across segments ticks the vibrator once for every newly reached option, so the
- * finger gets a confirmation at each stop without a buzz for staying inside the same segment.
+ * 滑過各分段時，每個新到達的選項會震動一次，讓手指在每一站都有確認，
+ * 停在同一個分段內則不會震。
  */
 @Composable
 internal fun <T> SegmentSelector(
@@ -295,28 +292,28 @@ internal fun <T> SegmentSelector(
     ) {
         val count = options.size
         val itemWidth = (maxWidth - RateGap * (count - 1)) / count
-        /** Distance from one segment's left edge to the next one's, in dp and in pixels. */
+        /** 一個分段左緣到下一個分段左緣的距離，以 dp 與像素表示。 */
         val stepWidth = itemWidth + RateGap
         val stepPx = with(LocalDensity.current) { stepWidth.toPx() }
         val thumbOffset by animateDpAsState(
             targetValue = stepWidth * selectedIndex,
-            // Slight bounce on arrival: fast enough to feel instant, soft enough to read
-            // as one continuous slide rather than a jump.
+            // 抵達時帶一點彈性：快到感覺即時，柔到讀起來像
+            // 一次連續滑動而不是跳躍。
             animationSpec = spring(
                 dampingRatio = RateThumbDamping,
                 stiffness = RateThumbStiffness,
             ),
             label = "SegmentThumbOffset",
         )
-        // The drag handler below is a long-lived pointer coroutine: it must never hold a
-        // stale `onSelect` (the caller closes over the current binding) or a stale option list.
+        // 下方的拖曳處理器是長命的指標協程：絕不能持有
+        // 過期的 `onSelect`（呼叫端 closure 綁著目前的綁定）或過期的選項清單。
         val currentOnSelect by rememberUpdatedState(onSelect)
         val currentOptions by rememberUpdatedState(options)
         val currentSelectedIndex by rememberUpdatedState(selectedIndex)
         val currentOnPressEnd by rememberUpdatedState(onPressEnd)
-        // Set while the finger is sliding. The per-segment click reads it so a fast flick
-        // cannot end with the *old* segment being clicked on release (the child handles the
-        // up event before this parent does, so consumption alone is not enough).
+        // 手指滑動時設定。每個分段的 click 會讀取它，讓快速滑動不會在放開時
+        // 反而點到*舊的*分段（子節點比這個父節點先處理 up 事件，
+        // 所以只靠消耗事件不夠）。
         var dragging by remember { mutableStateOf(false) }
 
         Box(
@@ -330,15 +327,15 @@ internal fun <T> SegmentSelector(
 
         Row(
             modifier = Modifier
-                // Press and slide: the selection follows the finger across the segments, so
-                // picking 120 Hz out of five is one gesture instead of a tap per try. The
-                // per-segment clickable still owns taps and the 500ms hold; this only takes
-                // over once the finger has moved past touch slop horizontally.
+                // 按住並滑動：選擇跟著手指在分段間移動，所以從五個選項裡挑 120 Hz
+                // 是一個手勢，而不是每試一次點一下。每個分段的 clickable 仍負責點擊與
+                // 500ms 長按；這裡只在
+                // 手指水平移動超過 touch slop 後才接手。
                 .pointerInput(count, stepPx) {
                     awaitEachGesture {
                         val down = awaitFirstDown(requireUnconsumed = false)
-                        // Start at the committed option: sliding inside it must not tick, and
-                        // the first tick is for reaching a different one.
+                        // 從已提交的選項開始：在它裡面滑動不能震，第一次震動
+                        // 是到達不同選項時。
                         var index = currentSelectedIndex
                         try {
                             while (true) {
@@ -346,15 +343,15 @@ internal fun <T> SegmentSelector(
                                 val change =
                                     event.changes.firstOrNull { it.id == down.id } ?: break
                                 if (!change.pressed) {
-                                    // Released (or cancelled): this is the end of the gesture.
-                                    // If we were sliding, eat the up so the segment's own click
-                                    // cannot fire on top of the selection we just made.
+                                    // 放開（或取消）：這是手勢的結束。
+                                    // 若剛才在滑動，就吃掉 up，讓分段自己的 click
+                                    // 不能在我們剛做的選擇之上又觸發。
                                     if (dragging) change.consume()
                                     break
                                 }
-                                // Someone else took the gesture — the segment's 500ms hold, or
-                                // the popup's scroll. Keep waiting for the release (the hint
-                                // bubble is dismissed from the `finally`), but never slide.
+                                // 別人拿走了手勢 — 分段的 500ms 長按，或彈出視窗的捲動。
+                                // 繼續等放開（提示氣泡會在
+                                // `finally` 關掉），但絕不滑動。
                                 if (change.isConsumed) continue
                                 val dx = change.position.x - down.position.x
                                 val dy = change.position.y - down.position.y
@@ -376,10 +373,10 @@ internal fun <T> SegmentSelector(
                                 change.consume()
                             }
                         } finally {
-                            // A pointer coroutine that is cancelled must not leave the flag
-                            // stuck, or every later tap would be swallowed.
+                            // 被取消的指標協程不能讓旗標卡住，
+                            // 否則之後每次點擊都會被吃掉。
                             dragging = false
-                            // Release = the explanation bubble goes away.
+                            // 放開 = 說明氣泡消失。
                             currentOnPressEnd?.invoke()
                         }
                     }
@@ -393,20 +390,20 @@ internal fun <T> SegmentSelector(
                         .weight(1f)
                         .height(segmentHeight)
                         .clip(RoundedCornerShape(100.dp))
-                        // No ripple: tapping a segment must not flash grey. A long press is
-                        // how 按鍵綁定 asks "what does this mode do?".
+                        // 沒有 ripple：點分段不能閃灰。長按是
+                        // 按鍵綁定詢問「這個模式做什麼？」的方式。
                         .combinedClickable(
                             interactionSource = interaction,
                             indication = null,
                             role = Role.Button,
-                            // Our own 25ms buzz below is the confirmation; Compose's built-in
-                            // long-press haptic would double it.
+                            // 下方我們自己的 25ms 震動就是確認；Compose 內建的
+                            // 長按觸覺會讓它變兩次。
                             hapticFeedbackEnabled = false,
                             onLongClick = onLongPress?.let { press ->
                                 { if (!dragging) press(option) }
                             },
-                            // A slide that started here but ended elsewhere must not snap the
-                            // selection back to this segment on release.
+                            // 從這裡開始但在別處結束的滑動，放開時不能把選擇
+                            // 拉回這個分段。
                             onClick = {
                                 if (!dragging) {
                                     Haptics.click(context, Haptics.ClickKind.Segment)
@@ -424,7 +421,7 @@ internal fun <T> SegmentSelector(
                         } else {
                             FontWeight.Normal
                         },
-                        // One colour for every segment, selected or not.
+                        // 每個分段都用同一種顏色，無論是否選中。
                         color = colors.onControl,
                         maxLines = 1,
                     )

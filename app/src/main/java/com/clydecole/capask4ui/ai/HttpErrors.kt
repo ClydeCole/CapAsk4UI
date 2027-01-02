@@ -5,13 +5,12 @@ import com.clydecole.capask4ui.config.AppResources
 import org.json.JSONObject
 
 /**
- * Turns an HTTP failure into something the user can act on.
+ * 把 HTTP 失敗轉成使用者能據以行動的訊息。
  *
- * The raw status alone ("AI API 402") means nothing in a notification, and 402 in particular
- * is an account problem (no balance), **not** a code or key problem — say so instead of
- * leaving the user guessing whether the API key they just typed is wrong.
+ * 單看原始狀態碼（"AI API 402"）在通知裡毫無意義，尤其 402 是帳戶問題（餘額不足），
+ * **不是**程式碼或 API key 的問題 — 要直接說清楚，別讓使用者猜是不是剛輸入的 key 錯了。
  *
- * Shared by [AiClient] (chat) and [ModelCatalog] (model list) so both speak the same language.
+ * 由 [AiClient]（對話）與 [ModelCatalog]（模型清單）共用，讓兩邊說法一致。
  */
 internal fun describeHttpFailure(status: Int, body: String): String {
     val detail = runCatching {

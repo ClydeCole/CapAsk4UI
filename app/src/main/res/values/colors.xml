@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!--
-      Must match CapAskColors.background (CapAskTheme.kt). The window is edge-to-edge, so
-      anything the system shows behind the app uses this colour; a mismatch shows up as a
-      visible band or "shadow" under the status bar.
+      必須與 CapAskColors.background（CapAskTheme.kt）一致。視窗是滿版，
+      所以系統在 App 後方顯示的任何東西都用這個顏色；
+      不一致會在狀態列下方出現明顯的色帶或「陰影」。
     -->
     <color name="app_background">#F2F3F5</color>
-    <!-- Light aurora base for Android 12+ launch splash, even in dark mode. -->
+    <!-- Android 12+ 啟動閃屏的淺色極光底色，深色模式也一樣。 -->
     <color name="splash_system_background">#EAF1FF</color>
 </resources>

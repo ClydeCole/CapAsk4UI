@@ -15,11 +15,11 @@ import com.clydecole.capask4ui.R
 import com.clydecole.capask4ui.ui.LocalCapAskColors
 
 /**
- * `螢幕幀率` section popup: picks 自動 or one of the panel's refresh rates.
+ * `螢幕幀率` 區塊彈出視窗：選擇自動或面板支援的刷新率之一。
  *
- * Like [UiScaleSection], the choice is **deferred**: tapping a segment only moves the local
- * `pending` selection, and the value is applied when the popup closes. That keeps the phone's
- * display mode from switching under the user while they compare options inside the popup.
+ * 與 [UiScaleSection] 相同，選擇是**延後**的：點一段只會移動本地的 `pending` 選擇，
+ * 值在彈出視窗關閉時才套用。這樣使用者還在彈出視窗內比較選項時，
+ * 手機的顯示模式不會在底下切來切去。
  */
 @Composable
 internal fun RefreshRateSection(
@@ -30,8 +30,8 @@ internal fun RefreshRateSection(
     onDismiss: (Int?) -> Unit,
 ) {
     val colors = LocalCapAskColors.current
-    // Re-seeded whenever the committed value changes, so a dismissed popup never leaves a
-    // stale pending choice behind.
+    // 已提交的值改變時就重新填入，讓關閉的彈出視窗不會留下
+    // 過期的待決選擇。
     var pending by remember(selected) { mutableStateOf(selected) }
     val autoLabel = stringResource(R.string.option_auto)
 
@@ -40,7 +40,7 @@ internal fun RefreshRateSection(
         title = stringResource(R.string.settings_refresh_rate),
         onDismiss = { onDismiss(pending) },
     ) {
-        // Leading 「自動」 = null, which asks for the fastest mode available.
+        // 開頭的「自動」= null，代表要求最快的可用模式。
         val labels: List<Int?> = listOf<Int?>(null) + options
         SegmentSelector(
             options = labels,

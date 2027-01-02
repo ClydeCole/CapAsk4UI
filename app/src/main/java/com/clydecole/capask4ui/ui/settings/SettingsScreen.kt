@@ -70,8 +70,8 @@ import com.clydecole.capask4ui.ui.SettingsDialog
 import com.clydecole.capask4ui.ui.noRippleClickable
 
 /**
- * Everything the settings screen can change, in one object. Emitted on every edit and
- * persisted by `MainActivity`; there is no 儲存設定 button any more.
+ * 設定頁能改的所有東西，集中在一個物件。每次編輯都會發出並由 `MainActivity` 持久化；
+ * 已經沒有儲存設定按鈕了。
  */
 data class SettingsDraft(
     val apiKey: String,
@@ -86,22 +86,20 @@ data class SettingsDraft(
 )
 
 /**
- * Settings screen: lets the user override the AI endpoint, model and API key that
- * were baked into the APK from `local.properties`. Values are stored on the device
- * by [com.clydecole.capask4ui.config.SettingsStore].
+ * 設定頁：讓使用者覆寫從 `local.properties` 內嵌到 APK 的 AI 端點、模型與 API key。
+ * 值由 [com.clydecole.capask4ui.config.SettingsStore] 存在裝置上。
  *
- * The page itself is **an entry list, not a form**: AI 設定 / 按鍵綁定 / 震動 / 縮放 /
- * 螢幕幀率 open their controls in a popup ([SettingsSectionCard]), while 日誌記錄 opens a
- * full-screen panel of its own (the floating back circle returns here).
+ * 這個頁面本身**是入口清單，不是表單**：AI 設定／按鍵綁定／震動／縮放／螢幕幀率
+ * 在彈出視窗中開啟各自的控制項（[SettingsSectionCard]），日誌記錄則開啟自己的
+ * 全螢幕面板（浮動返回圓鈕會回到這裡）。
  *
- * In a managed build (`aiLocked = true`) the AI entry and its popup do not exist at all:
- * those values stay inside the APK, and only 按鍵綁定 / 幀率 / 震動 / 縮放 / 日誌記錄 remain
- * editable.
+ * 在受管版本（`aiLocked = true`）中，AI 入口及其彈出視窗完全不存在：
+ * 那些值留在 APK 裡，只有按鍵綁定／幀率／震動／縮放／日誌記錄可以修改。
  *
- * **Every edit saves itself.** The screen emits a [SettingsDraft] through `onDraftChange` as
- * soon as something changes, so 返回 cannot lose work and there is no save / cancel pair.
- * `API Key` sits above `AI 服務` inside the AI popup on purpose — the key is what makes the
- * endpoint usable, and 「獲取模型」 needs it.
+ * **每次編輯都會自動儲存。** 一有變更，畫面就會透過 `onDraftChange` 發出
+ * [SettingsDraft]，所以返回不會遺失修改，也沒有儲存／取消的成對按鈕。
+ * AI 彈出視窗內刻意把 `API Key` 放在 `AI 服務` 上方 — 有 key 端點才能用，
+ * 而且「獲取模型」也需要它。
  */
 @Composable
 fun SettingsScreen(
@@ -118,11 +116,11 @@ fun SettingsScreen(
     savedRefreshRate: Int?,
     currentRefreshRate: Int?,
     onBack: () -> Unit,
-    /** Opens the full-screen 日誌 panel; the back circle there returns to this page. */
+    /** 開啟全螢幕日誌面板；那裡的返回圓鈕會回到這一頁。 */
     onOpenLogs: () -> Unit,
-    /** Opens the full-screen 更新 panel; the back circle there returns to this page. */
+    /** 開啟全螢幕更新面板；那裡的返回圓鈕會回到這一頁。 */
     onOpenUpdate: () -> Unit,
-    /** The only commit path: called with the whole screen state on every edit. */
+    /** 唯一的提交路徑：每次編輯都會以整個畫面狀態呼叫。 */
     onDraftChange: (SettingsDraft) -> Unit,
     onReset: () -> Unit,
 ) {
@@ -130,46 +128,45 @@ fun SettingsScreen(
         val colors = LocalCapAskColors.current
         val focusManager = LocalFocusManager.current
 
-        // A managed build has no AI fields on this screen, so the key must not even enter the
-        // UI state. Everything else below uses these gated values, never the raw parameters.
+        // 受管版本在這個畫面沒有 AI 欄位，所以 key 連進入 UI 狀態都不行。
+        // 下方其餘部分都使用這些受閘控的值，絕不用原始參數。
         val openedApiKey = if (aiLocked) "" else initialApiKey
         val openedBaseUrl = if (aiLocked) "" else initialBaseUrl
         val openedModel = if (aiLocked) "" else initialModel
 
-        // Shared with the main screen's AI popup: one object holds the key / endpoint / model.
-        // Not keyed on the opened values on purpose — auto-save writes them straight back, so a
-        // parent recomposition would rebuild the fields and drop the caret mid-word.
+        // 與主畫面的 AI 彈出視窗共用：一個物件持有 key／端點／模型。
+        // 刻意不以開啟時的值為 key — 自動儲存會直接寫回，
+        // 父層 recomposition 會重建欄位並在打字中途掉游標。
         val ai = remember { AiSettingsState(openedApiKey, openedBaseUrl, openedModel) }
-        // Not keyed on savedRefreshRate for the same reason as uiScalePercent below: applying
-        // a rate updates the parent and recomposes this screen, and replacing the state object
-        // would strand the long-lived auto-save snapshotFlow on the old one.
+        // 與下方 uiScalePercent 相同理由，不以 savedRefreshRate 為 key：套用刷新率
+        // 會更新父層並 recompose 這個畫面，替換狀態物件
+        // 會讓長命的自動儲存 snapshotFlow 留在舊物件上。
         var pickedRate by remember { mutableStateOf(savedRefreshRate) }
-        // Not keyed on initialUiScalePercent: applying a new scale recomposes this screen, and
-        // replacing the state object would leave the long-lived auto-save snapshotFlow reading
-        // the old one, so the next change would never be emitted until the screen is reopened.
+        // 不以 initialUiScalePercent 為 key：套用新縮放會 recompose 這個畫面，
+        // 替換狀態物件會讓長命的自動儲存 snapshotFlow 讀著舊物件，
+        // 下一次變更在重開畫面前永遠不會發出。
         var uiScalePercent by remember { mutableStateOf(initialUiScalePercent) }
-        // Same non-keyed holder as the scale: switching language recomposes this screen, and a
-        // keyed state would strand the auto-save collector on the old one.
+        // 與縮放相同的不帶 key 持有者：切換語言會 recompose 這個畫面，
+        // 帶 key 的狀態會讓自動儲存收集器留在舊物件上。
         var uiLanguage by remember { mutableStateOf(initialUiLanguage) }
         var themeColor by remember { mutableStateOf(initialThemeColor) }
         var vibration by remember(initialVibration) { mutableStateOf(initialVibration) }
         var keyBindings by remember(initialKeyBindings) { mutableStateOf(initialKeyBindings) }
         var showResetDialog by remember { mutableStateOf(false) }
-        // Which section popup is open. The page itself only lists the sections.
+        // 目前開啟哪個區塊彈出視窗。頁面本身只列出各區塊。
         var openSection by remember { mutableStateOf<SettingsSection?>(null) }
-        // Set right before 恢復預設值: clearing the store changes the `initial*` values, and
-        // without this the auto-save collector would write the build-time defaults straight
-        // back into SharedPreferences.
+        // 在恢復預設值之前設定：清除 store 會改變 `initial*` 值，
+        // 若沒有這個旗標，自動儲存收集器會立刻把建置時預設值
+        // 寫回 SharedPreferences。
         var autoSavePaused by remember { mutableStateOf(false) }
 
         /**
-         * The single snapshot the app persists.
+         * App 唯一持久化的快照。
          *
-         * Everything is read *inside* the function on purpose: values computed next to it in the
-         * composition are plain locals and would be frozen at the value they had when the
-         * auto-save effect started. Reading the [AiSettingsState] / state delegates instead
-         * always yields the current text, and the endpoint that is half typed is swapped for
-         * the one the screen was opened with by [AiSettingsState.safeBaseUrl].
+         * 所有值都刻意在函式*內部*讀取：在 composition 旁邊算出的值是普通區域變數，
+         * 會凍結在自動儲存 effect 啟動時的值。改讀 [AiSettingsState]／狀態委派
+         * 則永遠取得目前的文字，而輸入到一半的端點會由 [AiSettingsState.safeBaseUrl]
+         * 換成開啟畫面時的端點。
          */
         fun draft(): SettingsDraft = SettingsDraft(
             apiKey = ai.apiKey,
@@ -183,9 +180,9 @@ fun SettingsScreen(
             keyBindings = keyBindings,
         )
 
-        // One summary line per entry, so the page is readable at a glance and the actual
-        // controls can live in a popup instead of making the page one long scroll.
-        // 按鍵綁定 deliberately has none: six gestures crammed into one row always ellipsized.
+        // 每個入口一行摘要，讓頁面一眼可讀，實際控制項可以放在彈出視窗裡，
+        // 不必讓頁面變成一大串捲動。
+        // 按鍵綁定刻意沒有摘要：六個手勢擠在一行一定會被省略。
         val notSet = stringResource(R.string.status_not_set)
         val autoLabel = stringResource(R.string.option_auto)
         val aiSummary = ai.model.trim().ifEmpty { notSet }
@@ -205,9 +202,9 @@ fun SettingsScreen(
             else -> stringResource(R.string.status_on)
         }
 
-        // What the screen was opened with. Only used to decide whether leaving still has an
-        // edit to flush — it must never be written back, or just visiting this screen would
-        // copy the build-time defaults into SharedPreferences.
+        // 開啟畫面時的值。只用來判斷離開時是否還有編輯要 flush —
+        // 絕不能寫回，否則只是進入這個畫面就會
+        // 把建置時預設值複製進 SharedPreferences。
         val openedDraft = SettingsDraft(
             apiKey = openedApiKey,
             baseUrl = openedBaseUrl.trim(),
@@ -220,8 +217,8 @@ fun SettingsScreen(
             keyBindings = initialKeyBindings,
         )
 
-        // Auto-save. snapshotFlow only re-emits when the draft really differs, so holding a
-        // key down or toggling the same switch twice cannot spam SharedPreferences.
+        // 自動儲存。snapshotFlow 只在 draft 真的不同時才重新發出，
+        // 所以按住按鍵或連續切同一個開關不會灌爆 SharedPreferences。
         val persist by rememberUpdatedState(onDraftChange)
         LaunchedEffect(Unit) {
             var firstEmission = true
@@ -234,10 +231,10 @@ fun SettingsScreen(
             }
         }
 
-        // The floating 返回 circle is drawn by MainActivity, outside the animated panel, so the
-        // panel's exit slide can neither drag nor clip it. That also means it closes this screen
-        // without going through `exit` below, so whatever is still in flight is flushed when
-        // the composition goes away.
+        // 浮動返回圓鈕由 MainActivity 畫在動畫面板之外，所以面板的退場滑動
+        // 既不能拖動也不能裁切它。這也代表它關閉這個畫面時不會經過
+        // 下方的 `exit`，因此還在進行中的東西會在
+        // composition 結束時 flush。
         DisposableEffect(Unit) {
             onDispose {
                 val current = draft()
@@ -254,25 +251,25 @@ fun SettingsScreen(
         BackHandler(onBack = exit)
 
         Surface(modifier = Modifier.fillMaxSize(), color = colors.background) {
-            // The 返回 circle is drawn by MainActivity outside this panel. This Box only
-            // reserves room for it: the scrolling content starts below FloatingBackInset.
+            // 返回圓鈕由 MainActivity 畫在這個面板之外。這個 Box 只負責
+            // 預留空間：捲動內容從 FloatingBackInset 下方開始。
             Box(
                 modifier = Modifier
                     .fillMaxSize()
                     .statusBarsPadding()
-                    // Edge-to-edge means the window is not resized for the keyboard, so add
-                    // the IME inset ourselves; otherwise the field being typed in ends up
-                    // underneath the keyboard and looks like it stopped accepting input.
+                    // 滿版視窗代表視窗不會因鍵盤而縮放，所以要自己加上
+                    // IME inset；否則正在輸入的欄位會被鍵盤蓋住，
+                    // 看起來就像停止接受輸入。
                     .imePadding(),
             ) {
                 Column(
                     modifier = Modifier
                         .fillMaxSize()
                         .verticalScroll(rememberScrollState())
-                        // Tap anywhere that is not a text field -> stop editing, hide keyboard.
-                        // Children that handle taps consume the event, so fields and buttons
-                        // are unaffected. Must sit next to the content, after scroll, so it
-                        // still receives taps in the empty parts of the cards.
+                        // 點任何不是文字欄位的地方 -> 停止編輯、隱藏鍵盤。
+                        // 處理點擊的子節點會消耗事件，所以欄位與按鈕不受影響。
+                        // 必須放在內容旁邊、捲動之後，讓
+                        // 卡片空白處的點擊也能收到。
                         .pointerInput(Unit) {
                             detectTapGestures(onTap = { focusManager.clearFocus() })
                         }
@@ -293,8 +290,8 @@ fun SettingsScreen(
                         color = MaterialTheme.colorScheme.onBackground,
                     )
 
-                    // The page is just the entry list. Every control lives in the popup of
-                    // its entry, so the groups of settings do not turn into one long scroll.
+                    // 頁面只是入口清單。每個控制項都住在對應入口的彈出視窗裡，
+                    // 讓各組設定不會變成一大串捲動。
                     SettingsGroup(title = stringResource(R.string.settings_group_ai)) {
                         if (!aiLocked) {
                             SettingsEntryRow(
@@ -321,7 +318,7 @@ fun SettingsScreen(
 
                     SettingsGroup(title = stringResource(R.string.settings_group_display)) {
                         SettingsEntryRow(
-                            // Material core icon; no custom palette vector exists yet.
+                            // Material core 圖示；目前還沒有自訂配色的 vector。
                             imageVector = Icons.Filled.Star,
                             label = stringResource(R.string.settings_theme_color),
                             value = stringResource(themeColorLabelRes(themeColor)),
@@ -336,7 +333,7 @@ fun SettingsScreen(
                         )
                         CardDivider()
                         SettingsEntryRow(
-                            // Material core icon; no custom vector is drawn for this.
+                            // Material core 圖示；沒有為這個畫自訂 vector。
                             imageVector = Icons.Filled.Refresh,
                             label = stringResource(R.string.settings_refresh_rate),
                             value = pickedRate?.let { "$it Hz" } ?: autoLabel,
@@ -365,7 +362,7 @@ fun SettingsScreen(
                         )
                     }
 
-                    // A managed build has no AI fields at all, so this popup is never composed.
+                    // 受管版本完全沒有 AI 欄位，所以這個彈出視窗永遠不會被 compose。
                     AiSettingsSection(
                         state = ai,
                         open = !aiLocked && openSection == SettingsSection.Ai,
@@ -386,8 +383,8 @@ fun SettingsScreen(
                         onDismiss = { openSection = null },
                     )
 
-                    // The scale is committed only when the popup closes, so choosing a
-                    // percentage does not resize the page behind the popup.
+                    // 縮放只在彈出視窗關閉時提交，所以選擇
+                    // 百分比不會讓後方頁面跟著縮放。
                     UiScaleSection(
                         open = openSection == SettingsSection.Scale,
                         selected = uiScalePercent,
@@ -398,7 +395,7 @@ fun SettingsScreen(
                         },
                     )
 
-                    // Same deferred commit as 縮放: the display mode changes only on close.
+                    // 與縮放相同的延後提交：顯示模式只在關閉時改變。
                     RefreshRateSection(
                         open = openSection == SettingsSection.RefreshRate,
                         options = refreshRateOptions,
@@ -410,8 +407,8 @@ fun SettingsScreen(
                         },
                     )
 
-                    // Language also commits on close: the popup finishes at the old language,
-                    // then the whole page (and app) switches as one.
+                    // 語言也在關閉時提交：彈出視窗以舊語言結束，
+                    // 接著整個頁面（與 App）一起切換。
                     LanguageSection(
                         open = openSection == SettingsSection.Language,
                         selected = uiLanguage,
@@ -466,9 +463,8 @@ fun SettingsScreen(
 }
 
 /**
- * 恢復預設值 wipes the key / endpoint / model that the user typed by hand, and auto-save means
- * there is nothing to undo it with — so it asks first. 取消 sits on the left, the destructive
- * action on the right.
+ * 恢復預設值會清掉使用者手動輸入的 key／端點／模型，而自動儲存代表沒有東西可以復原 —
+ * 所以會先詢問。取消在左邊，破壞性動作在右邊。
  */
 @Composable
 private fun ResetDefaultsDialog(
@@ -498,13 +494,12 @@ private fun ResetDefaultsDialog(
     }
 }
 
-/** The settings-page popups. */
+/** 設定頁的彈出視窗。 */
 private enum class SettingsSection { Ai, Keys, Vibration, Scale, RefreshRate, Language, ThemeColor }
 
 /**
- * A titled group: the small muted heading above a white panel holding the section entries.
- * The settings page is these groups and the 恢復預設值 footer; every control lives in the
- * popup of its entry.
+ * 有標題的群組：白色面板上方的小型低調標題，面板內是各區塊入口。
+ * 設定頁就是這些群組加上恢復預設值頁尾；每個控制項都在對應入口的彈出視窗裡。
  */
 @Composable
 private fun SettingsGroup(
@@ -536,14 +531,14 @@ private fun SettingsGroup(
 }
 
 /**
- * One tappable line: icon, name and — optionally — the current state. Tapping opens that
- * section's popup, which is the only place its controls exist.
+ * 一行可點擊的項目：圖示、名稱，以及選填的目前狀態。點擊會開啟該區塊的彈出視窗，
+ * 那是它的控制項唯一存在的地方。
  *
- * [value] is the one-line state on the right. A section whose state cannot be said in a few
- * words (按鍵綁定: six gestures) passes `null` and shows only the name.
+ * [value] 是右側的一行狀態。無法用幾個字說清的區塊（按鍵綁定：六個手勢）
+ * 會傳 `null`，只顯示名稱。
  *
- * Most icons come from `res/drawable` (Material Symbols from fonts.google.com); the refresh-rate
- * row uses Material core. `material-icons-extended` is far too large to pull in for a few glyphs.
+ * 大多數圖示來自 `res/drawable`（fonts.google.com 的 Material Symbols）；
+ * 刷新率那列使用 Material core。`material-icons-extended` 太大，不值得為幾個字形引入。
  */
 @Composable
 private fun SettingsEntryRow(
@@ -605,7 +600,7 @@ private fun SettingsEntryRow(
 }
 
 /**
- * Top inset of the scrolling content: the floating 返回 circle sits in the top-left corner
- * (drawn by `MainActivity`), so the heading starts below it instead of behind it.
+ * 捲動內容的上方內距：浮動返回圓鈕位於左上角（由 `MainActivity` 繪製），
+ * 所以標題從它下方開始，而不是被它蓋住。
  */
 private val FloatingBackInset = 16.dp + CircleButtonSize + 16.dp

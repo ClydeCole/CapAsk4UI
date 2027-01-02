@@ -1,8 +1,8 @@
 package com.clydecole.capask4ui.update
 
 /**
- * Known `[tag]` prefixes in `changelog`. Unknown tags stay plain text so the JSON author
- * can keep writing free-form notes without breaking the display.
+ * `changelog` 中已知的 `[tag]` 前綴。未知的標籤會保留為純文字，讓 JSON 作者
+ * 可以繼續寫自由格式的說明而不會破壞顯示。
  */
 internal enum class ReleaseNoteTag(val key: String) {
     ADD("add"),
@@ -30,11 +30,11 @@ internal sealed interface ReleaseNoteItem {
 }
 
 /**
- * Parsed `changelog`.
+ * 解析後的 `changelog`。
  *
- * Tagged lines are `[tag] text` (case-insensitive tag, exactly one of [ReleaseNoteTag]);
- * unknown or malformed tags remain [ReleaseNoteItem.Plain]. Blank lines are ignored.
- * When [hasTags] is false the UI keeps the original text as one plain paragraph.
+ * 帶標籤的行是 `[tag] text`（標籤不分大小寫，且必須是 [ReleaseNoteTag] 之一）；
+ * 未知或格式錯誤的標籤會保留為 [ReleaseNoteItem.Plain]。空行會被忽略。
+ * 當 [hasTags] 為 false 時，UI 會把原始文字保留成一段純文字。
  */
 internal data class ReleaseNotes(
     val raw: String,
@@ -42,7 +42,7 @@ internal data class ReleaseNotes(
 ) {
     val hasTags: Boolean get() = items.any { it is ReleaseNoteItem.Tagged }
 
-    /** Count shown as 「共 N 項改進」 in tagged mode. */
+    /** 帶標籤模式下顯示為「共 N 項改進」的數量。 */
     val itemCount: Int get() = items.size
 
     companion object {

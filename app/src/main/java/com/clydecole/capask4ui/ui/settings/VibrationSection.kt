@@ -50,8 +50,8 @@ import kotlin.math.abs
 import kotlin.math.roundToInt
 
 /**
- * `震動` section popup: switches for segment / button / back-circle haptics, plus one switch
- * and duration slider for presses on the volume keys and the same pair for notifications.
+ * `震動` 區塊彈出視窗：分段／按鈕／返回圓鈕觸覺的開關，加上音量鍵按壓的一組開關與
+ * 時長滑桿，以及通知的相同一組。
  */
 @Composable
 internal fun VibrationSection(
@@ -84,7 +84,7 @@ internal fun VibrationSection(
                 label = { it },
                 onSelect = { previewIndex = previewOptions.indexOf(it) },
                 modifier = Modifier.fillMaxWidth(),
-                // 32dp segments + 4dp padding top/bottom = 40dp, matching the other previews.
+                // 32dp 分段 + 上下各 4dp 內距 = 40dp，與其他預覽一致。
                 segmentHeight = 32.dp,
             )
         }
@@ -142,10 +142,10 @@ internal fun VibrationSection(
     }
 }
 
-/** Margin on both sides of the middle preview control. */
+/** 中間預覽控制項兩側的邊距。 */
 private val PreviewSideGap = 12.dp
 
-/** Label on the left, [MotionToggle] on the right. */
+/** 左邊標籤，右邊 [MotionToggle]。 */
 @Composable
 private fun ToggleRow(
     label: String,
@@ -169,8 +169,8 @@ private fun ToggleRow(
 }
 
 /**
- * Label on the left, a live try-it control in the middle, [MotionToggle] on the right. The
- * preview uses the real component, so it goes through the same haptics setting as normal use.
+ * 左邊標籤，中間可實際試按的控制項，右邊 [MotionToggle]。
+ * 預覽使用真正的元件，所以它與正常使用走同一套觸覺設定。
  */
 @Composable
 private fun HapticToggleRow(
@@ -203,12 +203,12 @@ private fun HapticToggleRow(
 }
 
 /**
- * 震動時長 in milliseconds.
+ * 震動時長（毫秒）。
  *
- * Hand drawn, sitting straight on the card (no grey panel behind it): a hairline capsule with a
- * 1dp border, pale grey in front of the ball and white behind it, plus a round ball that grows
- * while held. Tapping a spot on the line **slides** the ball there; dragging tracks the finger;
- * letting go coasts and springs back, and buzzes for the duration that was just picked.
+ * 手繪，直接放在卡片上（後面沒有灰色面板）：1dp 邊框的細線膠囊，
+ * 滑塊前方淡灰、後方白色，加上按住時會變大的圓形滑塊。
+ * 點線上的位置會讓滑塊**滑**過去；拖曳會跟著手指；放開會滑行並彈回，
+ * 同時以剛選定的時長震動。
  */
 @Composable
 private fun DurationControl(
@@ -220,19 +220,19 @@ private fun DurationControl(
     val colors = LocalCapAskColors.current
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    // 1f = resting size. Grows while a finger is down, springs back to 1f on release.
+    // 1f = 靜止大小。手指按下時變大，放開時彈回 1f。
     val press = remember { Animatable(1f) }
-    // How far past the settled position the ball is drawn, in pixels. Always returns to 0.
+    // 滑塊畫在靜止位置之外多遠（像素）。永遠會回到 0。
     val coast = remember { Animatable(0f) }
-    // Ball position 0..1 as drawn. Follows the finger while dragging and lags a tap, so a tap
-    // on the line glides over instead of teleporting.
+    // 滑塊實際繪製的位置 0..1。拖曳時跟著手指，點擊時會落後一點，
+    // 所以點線上時是滑過去而不是瞬移。
     val span = (range.last - range.first).toFloat()
     val fraction = ((value - range.first) / span).coerceIn(0f, 1f)
     val display = remember { Animatable(fraction) }
     var dragging by remember { mutableStateOf(false) }
     var trackWidth by remember { mutableStateOf(0f) }
 
-    // External changes (恢復預設值, the other slider) still move the ball.
+    // 外部變更（恢復預設值、另一條滑桿）仍會移動滑塊。
     LaunchedEffect(fraction) {
         if (!dragging && display.value != fraction) {
             display.animateTo(fraction, tween(SliderSlideMillis, easing = FastOutSlowInEasing))
@@ -274,7 +274,7 @@ private fun DurationControl(
                         val down = awaitFirstDown(requireUnconsumed = false)
                         down.consume()
                         dragging = true
-                        // Not direct calls: the pointer scope only allows pointer suspends.
+                        // 不能直接呼叫：指標作用域只允許指標相關的 suspend。
                         scope.launch { coast.snapTo(0f) }
                         scope.launch {
                             press.animateTo(
@@ -283,11 +283,11 @@ private fun DurationControl(
                             )
                         }
 
-                        // Kept locally: `value` from the composition is frozen inside this
-                        // pointer scope, and the buzz below must use what was just released.
+                        // 存在本地：composition 的 `value` 在這個指標作用域內是凍結的，
+                        // 下方的震動必須使用剛放開的值。
                         var released = valueAt(down.position.x)
                         onChange(released)
-                        // Tap on the line: glide over, do not jump.
+                        // 點線上的位置：滑過去，不要跳。
                         scope.launch {
                             display.animateTo(
                                 targetValue = fractionAt(down.position.x),
@@ -304,23 +304,23 @@ private fun DurationControl(
                             velocity.addPosition(change.uptimeMillis, change.position)
                             released = valueAt(change.position.x)
                             onChange(released)
-                            // A real drag must follow the finger, not glide after it.
+                            // 真正的拖曳必須跟著手指，不能滑在它後面。
                             scope.launch { display.snapTo(fractionAt(change.position.x)) }
                             change.consume()
                         }
 
                         dragging = false
-                        // Feel what was just picked: buzz for exactly that many milliseconds.
+                        // 感受剛選的值：就以該毫秒數震動。
                         Haptics.tick(context, released.toLong())
 
                         scope.launch {
                             press.animateTo(
                                 targetValue = 1f,
-                                // A calm spring, not a bounce: the ball just settles back.
+                                // 平靜的彈簧，不是彈跳：滑塊只是穩穩回位。
                                 animationSpec = spring(dampingRatio = 0.6f, stiffness = 420f),
                             )
                         }
-                        // Finish on the step the finger let go of, never between two steps.
+                        // 停在手指放開時的步進值，絕不停在兩步之間。
                         scope.launch {
                             display.animateTo(
                                 targetValue = ((released - range.first) / span)
@@ -329,7 +329,7 @@ private fun DurationControl(
                             )
                         }
 
-                        // Flick harder -> the ball runs further, then comes back.
+                        // 甩得越用力 -> 滑塊跑得越遠，再回來。
                         val limit = trackWidth * SliderCoastMaxFraction
                         val run = (velocity.calculateVelocity().x * SliderCoastSeconds)
                             .coerceIn(-limit, limit)
@@ -355,8 +355,8 @@ private fun DurationControl(
                 },
         ) {
             val radius = SliderRadius.toPx()
-            // The ball grows, the line does not: keep the track ends on the resting radius so
-            // the hairline stays put while the ball is held.
+            // 滑塊會變大，線不會：軌道兩端維持靜止半徑，
+            // 讓細線在按住滑塊時保持不動。
             val ballRadius = radius * press.value
             val usable = (size.width - 2 * radius).coerceAtLeast(1f)
             val base = radius + usable * display.value
@@ -367,9 +367,9 @@ private fun DurationControl(
             val start = Offset(radius, centerY)
             val end = Offset(size.width - radius, centerY)
 
-            // One outlined capsule (border first, fills inside it) so the pale grey front and the
-            // white back share a single edge instead of showing a seam. The white half is filled
-            // first and the grey half painted over it, so the seam only ever sits under the ball.
+            // 一個外框膠囊（先畫邊框，再畫內部填色），讓淡灰前段與白色後段
+            // 共用同一條邊，不會出現接縫。白色半邊先填，再在上面畫灰色半邊，
+            // 所以接縫只會落在滑塊底下。
             drawLine(
                 color = colors.border,
                 start = start,
@@ -406,15 +406,15 @@ private fun snapToStep(raw: Float, range: IntRange, step: Int): Int {
 }
 
 /**
- * 震動時長 slider geometry and feel. The ball's coast distance is
- * `release velocity * SliderCoastSeconds`, capped at [SliderCoastMaxFraction] of the track.
+ * 震動時長滑桿的幾何與手感。滑塊的滑行距離是
+ * `release velocity * SliderCoastSeconds`，上限為軌道的 [SliderCoastMaxFraction]。
  */
 private val SliderTouchHeight = 44.dp
 private val SliderRadius = 9.dp
 private val SliderTrackHeight = 3.dp
-/** ~3px on this screen: the hairline is white, so it needs an edge to be visible. */
+/** 在這個螢幕上約 3px：細線是白色的，需要邊緣才看得見。 */
 private val SliderTrackBorder = 1.dp
-/** How long the ball takes to glide to a tapped spot (and to settle on a step). */
+/** 滑塊滑到點擊位置（以及落定到某個步進）所需的時間。 */
 private const val SliderSlideMillis = 220
 private const val SliderPressedScale = 1.35f
 private const val SliderPressMillis = 90
@@ -424,6 +424,6 @@ private const val SliderCoastMillis = 120
 private const val SliderCoastDamping = 0.65f
 private const val SliderCoastStiffness = 180f
 
-/** Both 震動時長 sliders share the range: 10–300ms in 5ms steps. */
+/** 兩條震動時長滑桿共用範圍：10–300ms，每 5ms 一步。 */
 private val VibrationMillisRange = 10..300
 private const val VibrationMillisStep = 5

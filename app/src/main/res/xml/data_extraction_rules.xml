@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Android 12+: back up nothing, including device-to-device transfers. -->
+<!-- Android 12+：不備份任何東西，包含裝置對裝置移轉。 -->
 <data-extraction-rules>
     <cloud-backup>
         <exclude domain="root" path="." />

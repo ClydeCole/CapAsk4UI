@@ -3,10 +3,10 @@ package com.clydecole.capask4ui.config
 import kotlin.math.abs
 
 /**
- * What a bound volume-key gesture does.
+ * 已綁定的音量鍵手勢要執行什麼動作。
  *
- * [NONE] still **consumes** the key (the system volume does not change) but runs nothing, which
- * is how a key can be disabled on purpose without letting it fall through to the system.
+ * [NONE] 仍然會**吃掉**按鍵（系統音量不會改變）但不執行任何事，用來刻意停用某個按鍵，
+ * 又不讓它落到系統處理。
  */
 enum class KeyAction {
     XML,
@@ -14,28 +14,27 @@ enum class KeyAction {
     NONE;
 
     companion object {
-        /** Reads a stored ordinal, falling back when the pref was written by a newer build. */
+        /** 讀取儲存的 ordinal；若偏好設定是較新版本寫入的則回退預設值。 */
         fun fromOrdinal(value: Int, fallback: KeyAction): KeyAction =
             KeyAction.entries.getOrElse(value) { fallback }
     }
 }
 
-/** One gesture, e.g. 長按音量−, and what it is bound to. */
+/** 一個手勢，例如長按音量−，以及它綁定的動作。 */
 data class KeyBinding(
     val enabled: Boolean = false,
     val action: KeyAction = KeyAction.XML,
 )
 
 /**
- * The six volume-key gestures the accessibility service intercepts.
+ * 無障礙服務攔截的六個音量鍵手勢。
  *
- * Defaults come from [DefaultSettings] (i.e. `local.properties` at build time); without any
- * overrides they reproduce the pre-binding behaviour (短按音量+ = XML 文字識別, 長按音量+ =
- * 截圖, 音量− untouched, 雙擊 off).
+ * 預設值來自 [DefaultSettings]（也就是建置時的 `local.properties`）；沒有任何覆寫時，
+ * 會重現綁定功能之前的行為（短按音量+ = XML 文字識別，長按音量+ = 截圖，
+ * 音量− 不攔截，雙擊關閉）。
  *
- * 雙擊 is the only gesture that costs latency: with it enabled, a single press must wait
- * [doublePressMillis] to be sure no second tap follows. That is inherent to double-press
- * detection, so the settings screen says so instead of hiding it.
+ * 雙擊是唯一會增加延遲的手勢：啟用後，單次按下必須等 [doublePressMillis]，
+ * 才能確定沒有第二次點擊。這是雙擊偵測的本質，所以設定頁會說明而不是藏起來。
  */
 data class KeyBindings(
     val shortUp: KeyBinding = DefaultSettings.shortUp,
@@ -52,17 +51,17 @@ data class KeyBindings(
 
     fun double(volumeUp: Boolean): KeyBinding = if (volumeUp) doubleUp else doubleDown
 
-    /** True when at least one gesture of this key is bound, i.e. the key must be consumed. */
+    /** 這顆按鍵至少有一個手勢已綁定時為 true，也就是必須吃掉該按鍵。 */
     fun intercepts(volumeUp: Boolean): Boolean =
         short(volumeUp).enabled || long(volumeUp).enabled || double(volumeUp).enabled
 
     companion object {
-        /** Holding this long fires the long-press binding — while the finger is still down. */
+        /** 按住這麼久就觸發長按綁定 — 手指還按著時就觸發。 */
         const val LONG_PRESS_MILLIS = 500
 
         const val DEFAULT_DOUBLE_PRESS_MILLIS = 300
 
-        /** Values offered by the 雙擊間隔 selector; a stored value snaps to the nearest one. */
+        /** 雙擊間隔選擇器提供的值；儲存的值會吸附到最接近的一個。 */
         val DOUBLE_PRESS_OPTIONS = listOf(200, 250, 300, 400)
 
         fun sanitizeDoublePressMillis(value: Int): Int =

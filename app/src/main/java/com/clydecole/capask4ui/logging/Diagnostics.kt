@@ -12,24 +12,22 @@ import java.util.concurrent.Executors
 import java.util.concurrent.atomic.AtomicLong
 
 /**
- * Structured diagnostic log for the accessibility flow.
+ * 無障礙流程的結構化診斷日誌。
  *
- * Two sinks, one line format:
- * - logcat, so `adb logcat -s CapAskService` shows the same event stream;
- * - `filesDir/logs/capask.log`, so a user can share what happened after the fact.
+ * 兩個輸出、一種行格式：
+ * - logcat，讓 `adb logcat -s CapAskService` 看到同樣的事件流；
+ * - `filesDir/logs/capask.log`，讓使用者事後分享發生了什麼。
  *
- * **Never pass content here.** The fields are meant for key names, action names, durations,
- * lengths and error codes. Screen text, answers and API keys must stay out: this file is meant
- * to be exported and read by someone else. [redact] is a last line of defence, not permission
- * to log secrets.
+ * **絕不要把內容傳進來。** 欄位只放按鍵名稱、動作名稱、耗時、長度與錯誤碼。螢幕文字、
+ * 答案與 API key 都必須排除：這個檔案是要匯出給別人看的。[redact] 是最後一道防線，
+ * 不是可以記錄機密的許可。
  *
- * The file rotates at [MAX_BYTES] into `capask.previous.log`, so the on-device footprint stays
- * around 1 MB. Writes are serialised on one background thread; a logging failure must never
- * break the accessibility request.
+ * 檔案達到 [MAX_BYTES] 時會輪替成 `capask.previous.log`，裝置上的佔用維持在約 1 MB。
+ * 寫入由同一個背景執行緒序列化；記錄失敗絕不能讓無障礙請求失敗。
  */
 object Diagnostics {
 
-    /** Same tag the service already used, so existing logcat filters keep working. */
+    /** 沿用服務原本使用的 tag，讓既有的 logcat 篩選條件繼續有效。 */
     const val TAG = "CapAskService"
 
     private const val LOG_DIR = "logs"
@@ -52,12 +50,12 @@ object Diagnostics {
             SimpleDateFormat("yyyy-MM-dd HH:mm:ss.SSS", Locale.US)
     }
 
-    /** Safe to call more than once; screens and the accessibility service both do it. */
+    /** 可安全重複呼叫；畫面與無障礙服務都會呼叫。 */
     fun init(context: Context) {
         appContext = context.applicationContext
     }
 
-    /** One id per press, so key_down → capture → AI → notify can be read as one story. */
+    /** 每次按鍵一個 id，讓 key_down → capture → AI → notify 能串成同一個故事。 */
     fun newTrace(): Long = traceIds.getAndIncrement()
 
     fun debug(name: String, vararg fields: Pair<String, Any?>) =
@@ -90,10 +88,10 @@ object Diagnostics {
     fun error(trace: Long, name: String, throwable: Throwable, vararg fields: Pair<String, Any?>) =
         write(Log.ERROR, 'E', trace, name, throwable, fields)
 
-    /** The current file. It may not exist yet; callers check [File.exists]. */
+    /** 目前的檔案。可能還不存在；呼叫端會檢查 [File.exists]。 */
     fun logFile(context: Context): File = File(logDir(context), LOG_NAME)
 
-    /** Deletes both the current and previous file. Synchronous so the UI can refresh at once. */
+    /** 同時刪除目前與前一個檔案。同步執行，讓 UI 可以立刻重新整理。 */
     fun clear(context: Context) {
         synchronized(fileLock) {
             logDir(context).listFiles()?.forEach { it.delete() }
@@ -207,8 +205,8 @@ object Diagnostics {
     }
 
     /**
-     * Keeps a line parseable and strips the two things that must never reach a shared log.
-     * This is defence in depth; callers still must not pass content.
+     * 讓每行保持可解析，並移除兩件絕不能進入分享日誌的東西。
+     * 這是縱深防禦；呼叫端仍然不得傳入內容。
      */
     private fun formatValue(value: Any?): String {
         val text = redact(value?.toString() ?: "null")

@@ -81,10 +81,10 @@ import com.clydecole.capask4ui.update.UpdateStore
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 
-/** How long the open/close panel slide lasts. The floating 返回 circle uses the same value. */
+/** 面板開關滑動的持續時間。浮動返回圓鈕使用相同的值。 */
 internal const val PanelSlideMillis = 380
 
-/** How much the 返回 circle grows while it dissolves. */
+/** 返回圓鈕消散時放大的倍率。 */
 private const val BackCircleGrow = 0.3f
 
 class MainActivity : ComponentActivity() {
@@ -93,63 +93,62 @@ class MainActivity : ComponentActivity() {
     private var notificationsEnabled by mutableStateOf(false)
     private var showSettings by mutableStateOf(false)
 
-    /** The 日誌 panel is a child of 設定; `showSettings` stays true underneath it. */
+    /** 日誌面板是設定的子頁；在它底下 `showSettings` 維持 true。 */
     private var showLogs by mutableStateOf(false)
     private var logsPage by mutableStateOf(LogsPage.Home)
 
-    /** The 更新 panel is a child of 設定; `showSettings` stays true underneath it. */
+    /** 更新面板是設定的子頁；在它底下 `showSettings` 維持 true。 */
     private var showUpdate by mutableStateOf(false)
 
-    /** Bumped on every resume so the screen can reset its own transient UI state. */
+    /** 每次 onResume 都遞增，讓畫面可以重置自己的暫時性 UI 狀態。 */
     private var resumeSignal by mutableStateOf(0)
 
-    /** 0 = language, 1 = Apache 2.0 licence, 2 = notification permission, 3 = heads-up banner. */
+    /** 0 = 語言，1 = Apache 2.0 授權，2 = 通知權限，3 = 橫幅通知。 */
     private var onboardingStep by mutableStateOf(0)
     private var onboardingDone by mutableStateOf(false)
     private var licenseAccepted by mutableStateOf(false)
 
-    /** Whether a heads-up banner is (believed to be) available. See [isBannerOn]. */
+    /** 橫幅通知是否（據信）可用。見 [isBannerOn]。 */
     private var bannerOn by mutableStateOf(false)
 
-    /** Current update prompt/download state; null when no update UI should be shown. */
+    /** 目前的更新提示／下載狀態；不該顯示更新 UI 時為 null。 */
     private var updateState by mutableStateOf<UpdateManager.UpdateState?>(null)
 
-    /** True while the cold-start splash overlay is on screen; also gates the update prompt. */
+    /** 冷啟動閃屏覆蓋層顯示中時為 true；同時也用來控制是否顯示更新提示。 */
     private var splashVisible by mutableStateOf(false)
 
-    /** 0→1 during the splash exit; settles the app content revealed underneath the circle. */
+    /** 閃屏退場時由 0→1；決定圓形底下露出的 App 內容。 */
     private var splashExitProgress by mutableStateOf(1f)
 
-    /** Set once the parallel startup update check returns; the splash waits for this. */
+    /** 平行啟動的更新檢查回傳後設定；閃屏會等這個值。 */
     private var startupCheckDone by mutableStateOf(false)
 
-    /** Set when the splash's one-second grace period ends without the update result. */
+    /** 閃屏的一秒寬限期結束仍未取得更新結果時設定。 */
     private var splashWaitExpired = false
 
-    /** Polling job for a foreground APK download; cancelled by 取消 or a new attempt. */
+    /** 前景 APK 下載的輪詢工作；按取消或重新嘗試時取消。 */
     private var updateDownloadJob: Job? = null
 
     /**
-     * Saved refresh-rate choice, kept as Compose state. `SettingsStore` is plain
-     * SharedPreferences and not observable, so reading it inside composition would leave the
-     * settings screen stale — the rate thumb would only move after a save + reopen.
+     * 已儲存的刷新率選擇，存成 Compose 狀態。`SettingsStore` 只是普通的 SharedPreferences、
+     * 不可觀察，所以在 composition 內讀取會讓設定頁保持舊值 — 刷新率滑塊要等儲存並重新開啟
+     * 後才會移動。
      */
     private var selectedRate by mutableStateOf<Int?>(null)
 
     /**
-     * Whole-app UI scale in percent, set on the 縮放 card. Applied by overriding
-     * [LocalDensity] at the root: both dp and sp (density × fontScale) scale together, while
-     * the system font scale and physical window insets stay intact.
+     * 全 App 介面縮放百分比，在縮放卡片設定。透過在根層覆寫 [LocalDensity] 套用：
+     * dp 與 sp（density × fontScale）一起縮放，而系統字型縮放與實際視窗 insets 維持不變。
      */
     private var uiScalePercent by mutableStateOf(DefaultSettings.uiScalePercent)
 
     /**
-     * UI language, set on the 語言 card. Provided at the root through [ProvideAppLocale] so
-     * Compose resources, dialogs and popups all switch together without recreating the activity.
+     * 介面語言，在語言卡片設定。透過 [ProvideAppLocale] 在根層提供，讓 Compose 資源、
+     * 對話框與彈出視窗一起切換，不必重建 Activity。
      */
     private var uiLanguage by mutableStateOf(DefaultSettings.uiLanguage)
 
-    /** Button accent color, set on 設定 → 外觀 → 主題色. */
+    /** 按鈕強調色，在設定 → 外觀 → 主題色設定。 */
     private var themeColor by mutableStateOf(DefaultSettings.themeColor)
 
     private val notificationPermissionLauncher =
@@ -183,13 +182,13 @@ class MainActivity : ComponentActivity() {
         uiLanguage = SettingsStore.uiLanguage
         themeColor = SettingsStore.themeColor
 
-        // No permission prompt on launch: the system dialog is fired only by 「允許通知」 on the
-        // notification page of the guide, so the licence page is not covered by a dialog nobody asked
-        // to see. On API < 33 there is no runtime permission and this never runs.
+        // 啟動時不彈權限請求：系統對話框只由引導頁的「允許通知」觸發，
+        // 這樣授權頁不會被沒人要求的對話框蓋住。
+        // API < 33 沒有執行期權限，這段永遠不會執行。
 
         setContent {
-            // The splash is fixed light even in system dark mode: keep dark bar icons while it
-            // shows, then restore the normal appearance once the overlay is gone.
+            // 閃屏即使是系統深色模式也固定為淺色：顯示期間保持深色狀態列圖示，
+            // 覆蓋層消失後再恢復正常外觀。
             DisposableEffect(splashVisible) {
                 applySystemBars(forceLight = splashVisible)
                 onDispose { }
@@ -227,8 +226,8 @@ class MainActivity : ComponentActivity() {
                 val baseDensity = LocalDensity.current
                 val scaledDensity = Density(
                     density = baseDensity.density * (uiScalePercent / 100f),
-                    // Keep fontScale as-is: sp already multiplies by density, so the whole UI
-                    // (text, spacing, icons, touch targets) scales by exactly one factor.
+                    // fontScale 保持原樣：sp 已經乘上 density，所以整個 UI
+                    // （文字、間距、圖示、觸控區域）只會乘上同一個倍率。
                     fontScale = baseDensity.fontScale,
                 )
                 CompositionLocalProvider(
@@ -241,9 +240,9 @@ class MainActivity : ComponentActivity() {
                         val appContext = applicationContext
                         val prefs = SettingsStore.updatePreferences
                         val pending = UpdateManager.reconcile(appContext)
-                        // Already-verified or previously-deferred prompts can be ready before
-                        // the network returns; keep them composed beneath the splash so its
-                        // exit reveals the update UI directly instead of flashing main first.
+                        // 已驗證過或先前延後的提示可能在網路回傳前就準備好；
+                        // 把它們留在閃屏底下 compose，讓閃屏退場時
+                        // 直接露出更新 UI，而不是先閃一下主畫面。
                         val cached = UpdateManager.cachedStartupState(appContext, pending)
                         if (cached != null &&
                             cached.acceptedBy(prefs) &&
@@ -255,8 +254,8 @@ class MainActivity : ComponentActivity() {
                         val result = UpdateManager.checkForUpdate(appContext, pending)
                             ?.takeIf { it.acceptedBy(prefs) }
                         if (result != null && result.shouldAutoBackground(prefs)) {
-                            // 自動背景更新: download silently instead of prompting; force updates
-                            // must always prompt so the user chooses 立即更新 or 退出程式.
+                            // 自動背景更新：默默下載而不提示；強制更新
+                            // 一律要提示，讓使用者選擇立即更新或退出程式。
                             val started = UpdateManager.startDownload(
                                 appContext,
                                 result.manifest,
@@ -271,9 +270,9 @@ class MainActivity : ComponentActivity() {
                                 updateState = result
                             }
                         } else if (splashWaitExpired) {
-                            // The splash already stopped waiting. Keep this result for the next
-                            // launch instead of popping up mid-use; an authoritative "no update"
-                            // still clears the cached prompt.
+                            // 閃屏已經停止等待。把這個結果留到下次啟動再用，不要在
+                            // 使用中途彈出；權威性的「沒有更新」
+                            // 仍會清除快取的提示。
                             UpdateManager.deferLateResult(appContext, result)
                             if (result == null) updateState = null
                         } else {
@@ -344,8 +343,8 @@ class MainActivity : ComponentActivity() {
                                     showLogs = true
                                 },
                                 onOpenUpdate = { showUpdate = true },
-                                // Auto-save: every keystroke and every tap lands here. The API key is
-                                // encrypted before it is written; the rest is cheap SharedPreferences.
+                                // 自動儲存：每次按鍵輸入與點擊都會落到這裡。API key
+                                // 寫入前會先加密；其餘只是便宜的 SharedPreferences。
                                 onDraftChange = { draft ->
                                     SettingsStore.save(draft.apiKey, draft.baseUrl, draft.model)
                                     SettingsStore.saveVibration(draft.vibration)
@@ -370,8 +369,8 @@ class MainActivity : ComponentActivity() {
                                 },
                                 onReset = {
                                     SettingsStore.reset()
-                                    // 恢復預設值 clears the stored rate too, so fall back to the
-                                    // fastest mode right away instead of keeping the old one.
+                                    // 恢復預設值也會清除已存的刷新率，所以直接退回
+                                    // 最快模式，不要沿用舊的。
                                     selectedRate = SettingsStore.refreshRate
                                     uiScalePercent = SettingsStore.uiScalePercent
                                     uiLanguage = SettingsStore.uiLanguage
@@ -389,9 +388,9 @@ class MainActivity : ComponentActivity() {
 
                             Screen.Update -> {
                                 val state = updateState
-                                // updateState is cleared once a prompt is dismissed, so fall back
-                                // to the last fetched remote manifest to tell whether a newer
-                                // version is still available.
+                                // 提示被關閉後 updateState 會清空，所以退回最近抓到的遠端 manifest
+                                // 來判斷是否仍有
+                                // 較新版本可用。
                                 val lastManifest = UpdateStore.lastManifest(applicationContext)
                                 UpdateScreen(
                                     autoCheckStatus = when {
@@ -448,12 +447,12 @@ class MainActivity : ComponentActivity() {
                         }
                     }
 
-                    // The 返回 circle is drawn *outside* the animated content on purpose. Inside it,
-                    // the panel's exit slide dragged it towards the edge and clipped it away, so it
-                    // looked like it vanished instantly. Out here nothing can move it: it stays in
-                    // the top-left corner, grows to 1.3× and dissolves while the panel slides off.
-                    // The update prompt is composed first so the circle stays above an important
-                    // full-screen update; force updates never show the circle.
+                    // 返回圓鈕刻意畫在動畫內容*外面*。放在裡面時，
+                    // 面板退場滑動會把它拖向邊緣並裁切掉，看起來就像
+                    // 瞬間消失。放在外面沒有任何東西能移動它：它會留在
+                    // 左上角，放大到 1.3× 並溶解，同時面板滑出。
+                    // 更新提示先 compose，讓圓鈕保持在重要更新
+                    // 全屏之上；強制更新永遠不顯示圓鈕。
                     CapAskTheme {
                         val state = updateState
                         if (state != null) {
@@ -597,18 +596,17 @@ class MainActivity : ComponentActivity() {
     }
 
     /**
-     * Android has no readable "banner" switch (see AGENTS.md), so the only trustworthy signal
-     * is the user's own confirmation on the last onboarding page — and only while notifications
-     * are allowed.
-     * Do not add heuristics: importance + DND do NOT reflect the ColorOS 橫幅 checkbox.
+     * Android 沒有可讀取的「橫幅」開關（見 AGENTS.md），所以唯一可信的依據是
+     * 使用者在引導最後一頁的親自確認 — 而且只在通知被允許時才算數。
+     * 不要加啟發式判斷：importance + DND 並不反映 ColorOS 的橫幅核取方塊。
      */
     private fun isBannerOn(): Boolean =
         SettingsStore.bannerConfirmed && areNotificationsEnabled()
 
     /**
-     * Whether a found update should be surfaced at all, per the 更新偏好 toggles.
-     * 一般 (optional) and 重要 (important) each have their own switch; force updates always
-     * pass, and an already-verified Ready APK is always offered for installation.
+     * 依更新偏好開關判斷找到的更新是否要顯示。
+     * 一般（optional）與重要（important）各有自己的開關；強制更新一律通過，
+     * 已驗證的 Ready APK 也一律提供安裝。
      */
     private fun UpdateManager.UpdateState.acceptedBy(
         prefs: SettingsStore.UpdatePreferences,
@@ -622,8 +620,8 @@ class MainActivity : ComponentActivity() {
     }
 
     /**
-     * Whether a newly found update should download silently instead of prompting. Only
-     * non-force Idle prompts qualify; Ready APKs still need the user's install confirmation.
+     * 新找到的更新是否應默默下載而不提示。只有非強制的 Idle 提示符合條件；
+     * Ready APK 仍需要使用者確認安裝。
      */
     private fun UpdateManager.UpdateState.shouldAutoBackground(
         prefs: SettingsStore.UpdatePreferences,
@@ -645,7 +643,7 @@ class MainActivity : ComponentActivity() {
         else -> Screen.Main
     }
 
-    /** One back handler for both panels; subpages of 日誌 step back before leaving it. */
+    /** 兩個面板共用一個返回處理；日誌的子頁會先退回上一層再離開。 */
     private fun backFromPanel() {
         when (screenTarget()) {
             Screen.Logs -> when (logsPage) {
@@ -659,13 +657,11 @@ class MainActivity : ComponentActivity() {
     }
 
     /**
-     * One transition for all screens: panels slide in from the right, the main screen
-     * fades back in underneath.
+     * 所有畫面共用一組轉場：面板從右側滑入，主畫面在底下淡入。
      *
-     * Leaving a panel is a **full-width** slide with no fade: the page has to stay opaque until
-     * it is completely off the right edge, so the screen underneath is uncovered progressively
-     * (the reference video the user asked to copy does exactly that). Fading it out at the same
-     * time would let the page below show through the still-moving panel.
+     * 離開面板是**全寬**滑動、沒有淡出：頁面必須保持不透明直到完全離開右緣，
+     * 底下的畫面才會逐步露出（使用者要求仿效的參考影片就是這樣）。
+     * 若同時淡出，底下頁面會透過還在移動的面板透出來。
      */
     private fun screenTransition(initial: Screen, target: Screen): ContentTransform {
         val enter = slideInHorizontally(
@@ -681,24 +677,23 @@ class MainActivity : ComponentActivity() {
         ) { fullWidth -> fullWidth }
 
         return when {
-            // Onboarding never slides: it is the first thing on screen.
+            // 引導頁永遠不滑動：它是畫面上第一個出現的東西。
             target == Screen.Onboarding ->
                 fadeIn(tween(FadeMillis)) togetherWith fadeOut(tween(ExitMillis))
-            // Returning from 日誌 to 設定: 設定 was underneath all along, so do not slide it in.
+            // 從日誌返回設定：設定一直都在底下，所以不要再讓它滑入。
             target == Screen.Settings && (initial == Screen.Logs || initial == Screen.Update) ->
                 EnterTransition.None togetherWith exit
-            // Returning to the main screen: it must already be fully opaque, otherwise the
-            // sliding panel would uncover a half-transparent page (a grey flash) instead of it.
+            // 返回主畫面：它必須已經是完整不透明，否則
+            // 滑動的面板露出的會是半透明的頁面（灰閃），而不是主畫面。
             target == Screen.Main -> EnterTransition.None togetherWith exit
-            // Opening a panel over the page underneath.
+            // 在底下頁面之上開啟面板。
             else -> enter togetherWith fadeOut(tween(ExitMillis))
         }
     }
 
     /**
-     * The floating 返回 circle. Lives over the whole app, not inside the panels, so the
-     * transition can neither translate nor clip it: on the way out it simply grows and fades
-     * where it stands, at the same time as the panel slides away.
+     * 浮動返回圓鈕。它覆蓋在整個 App 之上，不在面板裡面，所以轉場既不能平移
+     * 也不能裁切它：退場時它只在原地放大並淡出，同時面板滑走。
      */
     @Composable
     private fun BoxScope.PanelBackCircle(visible: Boolean, onClick: () -> Unit) {
@@ -713,13 +708,13 @@ class MainActivity : ComponentActivity() {
             animationSpec = tween(PanelSlideMillis),
             label = "BackCircleGrow",
         )
-        // Not composed at all while hidden: an invisible circle must not stay tappable.
+        // 隱藏時完全不 compose：看不見的圓鈕不能還能被點。
         if (alpha > 0.01f) {
             CircleIconButton(
                 icon = Icons.AutoMirrored.Filled.ArrowBack,
                 contentDescription = stringResource(R.string.action_back),
                 onClick = onClick,
-                // Same fill and 1dp ring as the 設定 cards.
+                // 與設定卡片相同的填色與 1dp 外框。
                 containerColor = colors.panel,
                 contentColor = colors.onControl,
                 borderColor = colors.border,
@@ -739,9 +734,9 @@ class MainActivity : ComponentActivity() {
     private enum class Screen { Onboarding, Settings, Logs, Update, Main }
 
     /**
-     * Full-bleed window: transparent system bars, and status/navigation icons switched to the
-     * dark variant when the app is light. Skipping the icon flag is what makes the ROM paint
-     * a dark contrast scrim — the "shadow" that used to sit over the header gradient.
+     * 滿版視窗：透明系統列，App 為淺色時把狀態／導覽列圖示切換成深色變體。
+     * 若不設這個圖示旗標，ROM 就會畫出深色對比遮罩 — 也就是以前蓋在標題漸層上的
+     * 那層「陰影」。
      */
     private fun applySystemBars(forceLight: Boolean = false) {
         WindowCompat.setDecorFitsSystemWindows(window, false)
@@ -772,7 +767,7 @@ class MainActivity : ComponentActivity() {
         private const val FadeMillis = 220
         private const val ExitMillis = 220
 
-        /** Process-wide: the cold-start splash played once for this process. */
+        /** 行程層級：冷啟動閃屏在每個行程只播放一次。 */
         private var splashConsumed = false
     }
 
@@ -787,9 +782,9 @@ class MainActivity : ComponentActivity() {
 
     override fun onDestroy() {
         updateDownloadJob?.cancel()
-        // Rotation / configuration changes keep the process-wide flag so the splash does not
-        // replay, but actually leaving the app (e.g. 強制更新 → 退出) must let the next launch
-        // play the cold-start splash again even when the process is still cached.
+        // 旋轉／設定變更會保留行程層級的旗標，所以閃屏不會重播；
+        // 但真正離開 App（例如強制更新 → 退出）時，下次啟動必須能再次播放冷啟動閃屏，
+        // 即使行程還在快取中。
         if (isFinishing) splashConsumed = false
         super.onDestroy()
     }

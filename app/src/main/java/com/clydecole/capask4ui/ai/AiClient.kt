@@ -13,19 +13,18 @@ import java.net.URL
 
 class AiClient {
 
-    /** XML text path: the extracted screen text in, one-line answer out. */
+    /** XML 文字路徑：輸入擷取到的螢幕文字，輸出一行答案。 */
     suspend fun ask(screenText: String): String = post { messages ->
         messages.put(JSONObject().put("role", "system").put("content", AppConfig.systemPrompt))
         messages.put(JSONObject().put("role", "user").put("content", screenText))
     }
 
     /**
-     * Screenshot path: the JPEG is inlined as a base64 data URI, exactly like the Termux
-     * CapAsk `ai.py` does. The endpoint/model must accept `image_url` content, otherwise the
-     * server answers 400 (which [describeHttpFailure] reports as a request-format problem).
+     * 截圖路徑：JPEG 以 base64 data URI 內嵌，做法與 Termux 版 CapAsk 的 `ai.py` 相同。
+     * 端點／模型必須支援 `image_url` 內容，否則伺服器會回 400
+     * （[describeHttpFailure] 會把它回報成請求格式問題）。
      *
-     * The caller keeps the raw JPEG for the UI/history; base64 exists only while this request
-     * is being built.
+     * 呼叫端會保留原始 JPEG 給 UI／歷史紀錄；base64 只在建構這個請求時存在。
      */
     suspend fun askImage(jpeg: ByteArray): String = post { messages ->
         val base64 = Base64.encodeToString(jpeg, Base64.NO_WRAP)
@@ -48,15 +47,15 @@ class AiClient {
     }
 
     /**
-     * One POST for both paths. Only the messages differ, so HTTP, auth, timeouts and error
-     * handling cannot drift between the text and the image request.
+     * 兩條路徑共用同一個 POST。差別只在 messages，因此文字與圖片請求的 HTTP、驗證、逾時與
+     * 錯誤處理不會各自走樣。
      */
     private suspend fun post(buildMessages: (JSONArray) -> Unit): String =
         withContext(Dispatchers.IO) {
             val apiKey = AppConfig.apiKey
             require(apiKey.isNotBlank()) {
                 if (AppConfig.aiLocked) {
-                    // A managed build has no field to fix this in; only the APK builder can.
+                    // 受管版本沒有欄位可以修正這件事，只能由 APK 建置者處理。
                     AppResources.string(R.string.ai_error_locked)
                 } else {
                     AppResources.string(R.string.ai_error_no_key)

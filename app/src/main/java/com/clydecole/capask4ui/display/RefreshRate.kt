@@ -7,11 +7,10 @@ import android.view.Display
 import kotlin.math.roundToInt
 
 /**
- * Reads the display modes the panel supports and asks the system for the fastest one
- * at the current resolution.
+ * 讀取面板支援的顯示模式，並向系統要求目前解析度下最快的模式。
  *
- * Compose animations are time based (`tween` milliseconds, `spring` physics), so running
- * on a 144Hz panel only produces more frames per animation — it does not change duration.
+ * Compose 動畫以時間為基準（`tween` 毫秒、`spring` 物理），所以在 144Hz 面板上只會讓每段動畫
+ * 產生更多影格 — 不會改變持續時間。
  */
 object RefreshRate {
 
@@ -25,7 +24,7 @@ object RefreshRate {
             activity.windowManager.defaultDisplay
         }
 
-    /** Logs every supported mode and the one currently active. */
+    /** 記錄所有支援的模式與目前使用中的模式。 */
     fun logModes(activity: Activity) {
         val display = displayOf(activity) ?: return
         val current = display.mode
@@ -45,13 +44,13 @@ object RefreshRate {
             }
     }
 
-    /** Logs the mode the system is actually running right now. */
+    /** 記錄系統目前實際運行的模式。 */
     fun logCurrent(activity: Activity) {
         val current = displayOf(activity)?.mode ?: return
         Log.i(TAG, "now: mode=${current.modeId} @${current.refreshRate}Hz")
     }
 
-    /** Every distinct refresh rate this panel offers at the current resolution, highest first. */
+    /** 此面板在目前解析度下提供的所有不同刷新率，由高到低。 */
     fun availableRates(activity: Activity): List<Int> {
         val display = displayOf(activity) ?: return emptyList()
         val current = display.mode
@@ -65,13 +64,13 @@ object RefreshRate {
             .sortedDescending()
     }
 
-    /** The refresh rate the display is running at right now, in whole Hz. */
+    /** 顯示器目前實際的刷新率（整數 Hz）。 */
     fun currentRate(activity: Activity): Int? =
         displayOf(activity)?.mode?.refreshRate?.roundToInt()
 
     /**
-     * Asks for a specific refresh rate. Pass null to request the fastest available mode.
-     * The system may still override the request (see [requestHighest]).
+     * 要求指定刷新率。傳 null 代表要求最快的可用模式。
+     * 系統仍可能覆蓋這個要求（見 [requestHighest]）。
      */
     fun requestRate(activity: Activity, hz: Int?): Int? {
         if (hz == null) {
@@ -98,12 +97,11 @@ object RefreshRate {
     }
 
     /**
-     * Requests the highest refresh rate available at the current resolution.
+     * 要求目前解析度下可用的最高刷新率。
      *
-     * Modes are filtered to the current width/height on purpose: switching to a faster
-     * mode that also changes resolution would resize the whole UI.
+     * 刻意只篩選目前寬高相符的模式：切到更快但同時改變解析度的模式會讓整個 UI 縮放改變。
      *
-     * @return the requested refresh rate, or null when the display could not be read.
+     * @return 要求的刷新率；無法讀取顯示器時為 null。
      */
     fun requestHighest(activity: Activity): Float? {
         val display = displayOf(activity) ?: return null

@@ -89,13 +89,13 @@ import java.util.Locale
 private const val PullHoldMillis = 100L
 private const val ProgressAnimMillis = 600
 
-/** Appends the three dots in code so localized resources never carry the ellipsis. */
+/** 在程式碼中附加三點，讓在地化資源不必帶著省略號。 */
 @Composable
 private fun fetchingLabel(): String = stringResource(R.string.update_state_fetching) + "..."
 
 private enum class UpdateDialogProblem { Permission, Missing, Install }
 
-/** Shared rule for back / scrim / drag / 返回 circle dismissal. */
+/** 返回鍵／遮罩／下拉／返回圓鈕關閉的共用規則。 */
 internal fun isUpdateDismissible(state: UpdateManager.UpdateState?): Boolean {
     if (state == null) return false
     if (state.manifest.updateLevel == UpdateLevel.FORCE) return false
@@ -153,12 +153,11 @@ private fun formatBytes(bytes: Long): String {
 }
 
 /**
- * Update prompt shown on launch.
+ * 啟動時顯示的更新提示。
  *
- * - `optional` opens [UpdateSheet], a draggable bottom sheet.
- * - `important` opens [UpdateScreen] full-screen and relies on MainActivity's floating
- *   返回 circle for dismissal.
- * - `force` opens [UpdateScreen] full-screen, blocking back and offering only update / exit.
+ * - `optional` 開啟 [UpdateSheet]，可拖曳的底部 Sheet。
+ * - `important` 全螢幕開啟 [UpdateScreen]，靠 MainActivity 的浮動返回圓鈕關閉。
+ * - `force` 全螢幕開啟 [UpdateScreen]，阻擋返回，只提供更新／退出。
  */
 @Composable
 internal fun UpdateDialog(
@@ -242,9 +241,8 @@ internal fun UpdateDialog(
 }
 
 /**
- * `optional` bottom sheet: always occupies 80% of the screen height, scrolls its content
- * internally, and keeps the action bar pinned at the bottom. Drag handle, drag-down / scrim /
- * back dismissal close it with a [HintFadeMillis] exit animation before calling [onLater].
+ * `optional` 底部 Sheet：固定佔螢幕高度 80%，內容在內部捲動，操作列固定在底部。
+ * 拖曳把手、下拉／遮罩／返回關閉時，會先播 [HintFadeMillis] 退場動畫再呼叫 [onLater]。
  */
 @Composable
 private fun UpdateSheet(
@@ -297,7 +295,7 @@ private fun UpdateSheet(
         }
     }
 
-    // Only explicit actions (後臺更新 / 稍後再說) or dragging down may close the optional sheet.
+    // 只有明確動作（後臺更新／稍後再說）或下拉才能關閉 optional Sheet。
     BackHandler(enabled = true) { }
 
     BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
@@ -406,7 +404,7 @@ private fun UpdateSheet(
             modifier = Modifier
                 .matchParentSize()
                 .background(Color.Black.copy(alpha = 0.42f * alpha))
-                // Swallow taps on the scrim so outside taps neither close the sheet nor hit main UI.
+                // 吃掉遮罩上的點擊，讓點外面既不會關閉 Sheet 也不會點到主畫面 UI。
                 .pointerInput(Unit) { detectTapGestures(onTap = {}) },
         )
 
@@ -424,7 +422,7 @@ private fun UpdateSheet(
                 .navigationBarsPadding()
                 .nestedScroll(sheetNestedScroll)
                 .then(dragModifier)
-                // Swallow taps on the sheet background so they don't fall through.
+                // 吃掉 Sheet 背景上的點擊，避免穿透。
                 .pointerInput(Unit) { detectTapGestures(onTap = {}) },
         ) {
             Box(
@@ -474,8 +472,8 @@ private fun UpdateSheet(
 }
 
 /**
- * `important` / `force` full-screen prompt. Drawn in the Activity window (not a Dialog) so the
- * floating 返回 circle can sit above it; `force` consumes back and never dismisses.
+ * `important` / `force` 全螢幕提示。畫在 Activity 視窗內（不是 Dialog），
+ * 讓浮動返回圓鈕可以疊在它上面；`force` 吃掉返回鍵且永不關閉。
  */
 @Composable
 private fun UpdateScreen(
@@ -500,8 +498,8 @@ private fun UpdateScreen(
         .statusBars
         .asPaddingValues()
         .calculateTopPadding()
-    // On important the floating 返回 circle occupies the top-left corner: status bar + 16dp
-    // top padding + 56dp circle + 12dp gap.
+    // important 時浮動返回圓鈕佔據左上角：狀態列 + 16dp
+    // 上方內距 + 56dp 圓鈕 + 12dp 間距。
     val topPadding = if (level == UpdateLevel.IMPORTANT) {
         statusBarTop + 84.dp
     } else {
@@ -918,7 +916,7 @@ private fun ReleaseNotesCard(notes: ReleaseNotes) {
     }
 }
 
-/** The plain-text or tagged bullet list shared by [ReleaseNotesCard] and the 更新 page dialog. */
+/** [ReleaseNotesCard] 與更新頁對話框共用的純文字或帶標籤項目清單。 */
 @Composable
 internal fun ReleaseNotesContent(notes: ReleaseNotes) {
     val colors = LocalCapAskColors.current
@@ -1105,7 +1103,7 @@ private fun rememberIsCellular(): Boolean {
                 try {
                     manager.unregisterNetworkCallback(callback)
                 } catch (_: Exception) {
-                    // The callback is already gone, or connectivity service is unavailable.
+                    // 回呼已經不存在，或連線服務無法使用。
                 }
             }
         }
@@ -1130,6 +1128,6 @@ private fun launchWifiSettings(context: Context) {
     try {
         context.startActivity(intent)
     } catch (_: Exception) {
-        // No Wi-Fi settings activity on this device; the banner button is a no-op.
+        // 這台裝置沒有 Wi-Fi 設定 Activity；橫幅按鈕不會有作用。
     }
 }

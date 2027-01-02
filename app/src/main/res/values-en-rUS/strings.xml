@@ -5,7 +5,7 @@
     <string name="notification_channel_name">AI answers</string>
     <string name="notification_channel_description">Shows AI replies and error messages</string>
 
-    <!-- Actions and common status labels -->
+    <!-- 動作與通用狀態標籤 -->
     <string name="action_back">Back</string>
     <string name="action_settings">Settings</string>
     <string name="action_cancel">Cancel</string>
@@ -25,7 +25,7 @@
     <string name="status_off">Off</string>
     <string name="option_auto">Auto</string>
 
-    <!-- Main screen -->
+    <!-- 主畫面 -->
     <string name="main_subtitle">Volume keys → Read screen → AI → Notification</string>
     <string name="main_service_status">Service status</string>
     <string name="main_service_running">CapAsk is running</string>
@@ -41,7 +41,7 @@
     <string name="test_correct_notification">Shown</string>
     <string name="test_incorrect_notification">Not shown</string>
 
-    <!-- Onboarding -->
+    <!-- 首次引導 -->
     <string name="onboarding_language_title">Choose language</string>
     <string name="onboarding_language_body">Pick the interface language. You can change it later in Settings.</string>
     <string name="onboarding_previous">Previous</string>
@@ -61,7 +61,7 @@
     <string name="license_read_full">Read full license</string>
     <string name="license_agree">I have read and understood the Apache 2.0 License</string>
 
-    <!-- AI settings -->
+    <!-- AI 設定 -->
     <string name="settings_ai">AI settings</string>
     <string name="ai_fetch_models_failed">Failed to fetch model list</string>
     <string name="ai_key_section">API Key</string>
@@ -79,7 +79,7 @@
     <string name="label_endpoint">Endpoint</string>
     <string name="label_key">Key</string>
 
-    <!-- Settings page -->
+    <!-- 設定頁 -->
     <string name="settings_title">Settings</string>
     <string name="settings_key_bindings">Key bindings</string>
     <string name="settings_vibration">Vibration</string>
@@ -103,7 +103,7 @@
     <string name="vibration_summary_trigger">Volume key %1$d ms</string>
     <string name="vibration_summary_notification">Notification %1$d ms</string>
 
-    <!-- Key bindings -->
+    <!-- 按鍵綁定 -->
     <string name="key_bindings_description">Enabled keys are intercepted, so volume does not change; disabled keys work as usual.</string>
     <string name="volume_up">Volume +</string>
     <string name="volume_down">Volume −</string>
@@ -115,7 +115,7 @@
     <string name="key_action_none_hint">None: blocks the key and does nothing.</string>
     <string name="double_press_interval">Double-press interval</string>
 
-    <!-- Vibration -->
+    <!-- 震動 -->
     <string name="vibration_preview_option_1">Option 1</string>
     <string name="vibration_preview_option_2">Option 2</string>
     <string name="vibration_preview_option_3">Option 3</string>
@@ -127,7 +127,7 @@
     <string name="vibration_notification">Notification</string>
     <string name="vibration_duration">Vibration duration</string>
 
-    <!-- Logs -->
+    <!-- 日誌 -->
     <string name="logs_title">Logs</string>
     <string name="logs_local_storage">On device</string>
     <string name="logs_delete_history_title">Delete user logs?</string>
@@ -175,7 +175,7 @@
     <string name="logs_share_subject">CapAsk4UI diagnostic log</string>
     <string name="logs_share_chooser">Share diagnostic log</string>
 
-    <!-- Notifications and error messages -->
+    <!-- 通知與錯誤訊息 -->
     <string name="notify_error_title">CapAsk error</string>
     <string name="error_no_screen_text">No screen text found</string>
     <string name="ai_error_locked">This build has no built-in API key. Contact the provider.</string>
@@ -203,7 +203,7 @@
     <string name="capture_error_internal">The system failed to take a screenshot. Press again.</string>
     <string name="capture_error_code">The system failed to take a screenshot (error %1$d).</string>
 
-    <!-- Update -->
+    <!-- 更新 -->
     <string name="update_page_title">Update</string>
     <string name="update_status_title">Version status</string>
     <string name="update_current_version">Current version</string>

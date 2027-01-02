@@ -5,11 +5,11 @@ import java.net.HttpURLConnection
 import java.net.URL
 
 /**
- * Resume-capable foreground APK download.
+ * 可續傳的前景 APK 下載。
  *
- * The system DownloadManager has no public pause/resume API, so foreground downloads
- * (立即更新) stream over HttpURLConnection into a `.part` file and reconnect with an HTTP
- * Range header after pause. Background downloads (後臺更新) still use DownloadManager.
+ * 系統 DownloadManager 沒有公開的暫停／繼續 API，所以前景下載（立即更新）
+ * 透過 HttpURLConnection 串流到 `.part` 檔，暫停後再以 HTTP Range 標頭重新連線。
+ * 背景下載（後臺更新）仍使用 DownloadManager。
  */
 internal class ForegroundDownloadControl(
     val manifest: UpdateManifest,
@@ -67,9 +67,9 @@ internal object ForegroundDownloader {
     private const val REPORT_INTERVAL_MS = 150L
 
     /**
-     * Streams one HTTP attempt into [partialFile]. Returns without deleting the `.part`
-     * file when paused so the next attempt can resume with `Range`. Blocking I/O; call on
-     * [kotlinx.coroutines.Dispatchers.IO].
+     * 把一次 HTTP 嘗試串流進 [partialFile]。暫停時回傳但不刪除 `.part` 檔，
+     * 讓下一次嘗試能以 `Range` 續傳。這是阻塞式 I/O；請在
+     * [kotlinx.coroutines.Dispatchers.IO] 上呼叫。
      */
     fun transferOnce(
         manifest: UpdateManifest,

@@ -4,7 +4,7 @@ import com.clydecole.capask4ui.BuildConfig
 import org.json.JSONObject
 import java.util.Locale
 
-/** Update prompt level carried by `update.json` as numeric `updateLevel`. */
+/** `update.json` 以數值 `updateLevel` 帶出的更新提示等級。 */
 internal enum class UpdateLevel(val value: Int) {
     OPTIONAL(0),
     IMPORTANT(1),
@@ -16,11 +16,10 @@ internal enum class UpdateLevel(val value: Int) {
 }
 
 /**
- * The server-side `update.json` payload.
+ * 伺服器端 `update.json` 的內容。
  *
- * All validation lives in [fromJsonObject] so a malformed manifest is rejected before any
- * version comparison or download starts. `updateLevel` and `minVersionCode` are required;
- * there is no legacy fallback.
+ * 所有驗證都在 [fromJsonObject] 裡，讓格式錯誤的 manifest 在任何版本比較或下載
+ * 開始前就被拒絕。`updateLevel` 與 `minVersionCode` 為必填；沒有舊版回退。
  */
 internal data class UpdateManifest(
     val versionCode: Int,
@@ -35,8 +34,8 @@ internal data class UpdateManifest(
     val forceUpdateMessage: String,
 ) {
     /**
-     * Prompt level for the installed App. An installed version below [minVersionCode] is
-     * always forced, even when the manifest's declared `updateLevel` is optional/important.
+     * 針對已安裝 App 的提示等級。已安裝版本低於 [minVersionCode] 時一律強制更新，
+     * 即使 manifest 宣告的 `updateLevel` 是 optional／important。
      */
     val updateLevel: UpdateLevel
         get() = if (BuildConfig.VERSION_CODE < minVersionCode) {
@@ -61,7 +60,7 @@ internal data class UpdateManifest(
     fun toJson(): String = toJsonObject().toString()
 
     companion object {
-        /** Upper bound for a single APK download (512 MiB). */
+        /** 單一 APK 下載的上限（512 MiB）。 */
         const val MAX_APK_BYTES = 512L * 1024L * 1024L
 
         fun parse(raw: String): UpdateManifest {

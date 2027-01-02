@@ -6,26 +6,24 @@ import androidx.core.content.edit
 import com.clydecole.capask4ui.BuildConfig
 
 /**
- * Runtime settings stored on the device.
+ * 存在裝置上的執行期設定。
  *
- * Values saved here override the defaults injected from `local.properties` through
- * [BuildConfig]. When nothing has been saved yet (or a value is blank), the build-time
- * default is used, so the POC keeps working out of the box.
+ * 這裡儲存的值會覆蓋由 `local.properties` 經 [BuildConfig] 注入的預設值。尚未儲存任何值
+ * （或某個值為空白）時，就使用建置時的預設值，讓 POC 開箱即可運作。
  *
- * The API key is never written in plain text: it is sealed by [ApiKeyCrypto] (Android
- * Keystore, AES-GCM) and only the ciphertext lives in [SharedPreferences]. Legacy plaintext
- * values are migrated on [init].
+ * API key 絕不以明文寫入：它由 [ApiKeyCrypto]（Android Keystore，AES-GCM）封裝，
+ * [SharedPreferences] 裡只有密文。舊版明文值會在 [init] 時遷移。
  *
- * **Managed build** (`AI_CONFIG_LOCKED=true`): the APK's endpoint / model / key are the only
- * values that can be used. The getters short-circuit to [BuildConfig] and [save] ignores the
- * AI fields, so nothing stored on the device can override them.
+ * **受管版本**（`AI_CONFIG_LOCKED=true`）：只有 APK 內的端點／模型／key 可以使用。
+ * getter 會直接回傳 [BuildConfig]，[save] 也會忽略 AI 欄位，
+ * 因此裝置上儲存的任何值都無法覆蓋它們。
  */
 object SettingsStore {
 
     private const val PREFS_NAME = "capask_settings"
     private const val KEY_API_KEY_ENCRYPTED = "ai_api_key_encrypted"
 
-    /** Pre-encryption key. Read once during migration, then removed. */
+    /** 加密前的 key。遷移時讀取一次，之後就移除。 */
     private const val KEY_API_KEY_LEGACY = "ai_api_key"
     private const val KEY_BASE_URL = "ai_base_url"
     private const val KEY_MODEL = "ai_model"
@@ -47,8 +45,8 @@ object SettingsStore {
     private const val KEY_BANNER_CONFIRMED = "notification_banner_confirmed"
     private const val KEY_LICENSE_ACCEPTED = "mit_license_accepted"
 
-    // 按鍵綁定. Each gesture owns an `<prefix>_enabled` boolean and an `<prefix>_action`
-    // ordinal; a missing pref means "use the build-time default" from KeyBindings().
+    // 按鍵綁定。每個手勢各有一個 `<prefix>_enabled` 布林值與一個 `<prefix>_action`
+    // 存的是 ordinal；沒有偏好設定時代表「使用 KeyBindings() 的建置時預設值」。
     private const val KEY_SHORT_UP = "key_short_up"
     private const val KEY_SHORT_DOWN = "key_short_down"
     private const val KEY_LONG_UP = "key_long_up"
@@ -68,21 +66,21 @@ object SettingsStore {
 
     private var prefs: SharedPreferences? = null
 
-    /** Must be called before the getters are used. Safe to call repeatedly. */
+    /** 必須在呼叫 getter 之前先呼叫。可安全重複呼叫。 */
     fun init(context: Context) {
         AppResources.init(context)
         val loaded = prefs ?: context.applicationContext
             .getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
             .also { prefs = it }
-        // A managed build ignores the stored AI values entirely, so migrating them is pointless.
+        // 受管版本完全忽略儲存的 AI 值，所以遷移它們沒有意義。
         if (!BuildConfig.AI_CONFIG_LOCKED) migrateLegacyApiKey(loaded)
     }
 
     private fun sharedPrefs(): SharedPreferences? = prefs
 
     /**
-     * Seals a plaintext key left behind by an older build, then deletes it. If encryption is
-     * unavailable the legacy value is kept so the app still works; the next launch retries.
+     * 封裝舊版遺留的明文 key，然後刪除它。若加密功能不可用，會保留舊值讓 App 仍能運作，
+     * 下次啟動再重試。
      */
     private fun migrateLegacyApiKey(prefs: SharedPreferences) {
         val legacy = prefs.getString(KEY_API_KEY_LEGACY, null)?.takeIf { it.isNotBlank() }
@@ -103,12 +101,12 @@ object SettingsStore {
 
     val apiKey: String
         get() {
-            // Managed build: the APK's key is the only one, whatever is stored on the device.
+            // 受管版本：無論裝置上存了什麼，只有 APK 內的 key 有效。
             if (BuildConfig.AI_CONFIG_LOCKED) return BuildSecrets.apiKey
             val prefs = sharedPrefs() ?: return BuildSecrets.apiKey
             val encrypted = prefs.getString(KEY_API_KEY_ENCRYPTED, null)
             if (!encrypted.isNullOrBlank()) {
-                // A failed decrypt must not silently fall back to another key.
+                // 解密失敗時不能默默回退到另一把 key。
                 return ApiKeyCrypto.decrypt(encrypted) ?: ""
             }
             return prefs.getString(KEY_API_KEY_LEGACY, null)?.takeIf { it.isNotBlank() }
@@ -135,7 +133,7 @@ object SettingsStore {
                 ?: BuildConfig.AI_MODEL
         }
 
-    /** True when the user has saved an API key on the device. Always false in a managed build. */
+    /** 使用者在裝置上存過 API key 時為 true。受管版本一律為 false。 */
     fun hasSavedApiKey(): Boolean {
         if (BuildConfig.AI_CONFIG_LOCKED) return false
         val prefs = sharedPrefs() ?: return false
@@ -144,9 +142,9 @@ object SettingsStore {
     }
 
     /**
-     * Preferred refresh rate in Hz, or null for "automatic" (the fastest mode available).
-     * Missing pref uses [DefaultSettings.refreshRateHz]; an explicit 自動 is stored as 0 so it
-     * can still override a non-null build-time default.
+     * 偏好的刷新率（Hz），null 代表「自動」（最快的可用模式）。
+     * 沒有偏好設定時使用 [DefaultSettings.refreshRateHz]；明確選擇自動會存成 0，
+     * 這樣仍能覆蓋非 null 的建置時預設值。
      */
     val refreshRate: Int?
         get() {
@@ -160,11 +158,10 @@ object SettingsStore {
     }
 
     /**
-     * Whole-app UI scale as a percentage, chosen on the 縮放 card.
+     * 全 App 介面縮放百分比，在縮放卡片選擇。
      *
-     * Only the values in [uiScaleOptions] are accepted; anything else falls back to
-     * [DefaultSettings.uiScalePercent] so a corrupted pref can never shrink the UI to an
-     * unusable size.
+     * 只接受 [uiScaleOptions] 中的值；其他一律回退到 [DefaultSettings.uiScalePercent]，
+     * 讓損毀的偏好設定絕不會把 UI 縮到無法使用的大小。
      */
     val uiScalePercent: Int
         get() = sharedPrefs()?.getInt(KEY_UI_SCALE, DefaultSettings.uiScalePercent)
@@ -176,12 +173,12 @@ object SettingsStore {
         sharedPrefs()?.edit { putInt(KEY_UI_SCALE, safe) }
     }
 
-    /** Options shown in the 縮放 popup's segmented selector. */
+    /** 縮放彈出視窗分段選擇器提供的選項。 */
     val uiScaleOptions = listOf(75, 90, 100, 110, 125)
 
     /**
-     * UI language chosen on the 語言 card. A missing or corrupted pref falls back to the
-     * build-time default in [DefaultSettings].
+     * 在語言卡片選擇的介面語言。偏好設定缺少或損毀時，回退到
+     * [DefaultSettings] 的建置時預設值。
      */
     val uiLanguage: UiLanguage
         get() = sharedPrefs()
@@ -194,8 +191,8 @@ object SettingsStore {
     }
 
     /**
-     * Button accent color chosen on the 外觀 card. A missing or unknown pref falls back to
-     * the build-time default in [DefaultSettings].
+     * 在外觀卡片選擇的按鈕強調色。偏好設定缺少或未知時，
+     * 回退到 [DefaultSettings] 的建置時預設值。
      */
     val themeColor: ThemeColor
         get() = sharedPrefs()
@@ -208,11 +205,10 @@ object SettingsStore {
     }
 
     /**
-     * Haptic feedback preferences, set on the 震動 card of the settings screen.
+     * 觸覺回饋偏好，在設定頁的震動卡片設定。
      *
-     * Every source is independent: segment selector, buttons, back circle, volume-key trigger
-     * and incoming notification. Trigger and notification each carry their own duration,
-     * because a key press and an incoming answer are felt in very different situations.
+     * 每個來源各自獨立：分段選擇器、按鈕、返回圓鈕、音量鍵觸發與收到通知。
+     * 觸發與通知各自有自己的時長，因為按鍵與答案送達是在很不一樣的情境下感受的。
      */
     data class VibrationSettings(
         val onSegment: Boolean = DefaultSettings.onSegment,
@@ -263,8 +259,8 @@ object SettingsStore {
     }
 
     /**
-     * Update preferences, set on the 更新 panel: whether new versions download in the
-     * background automatically, and which prompt levels the user is willing to receive.
+     * 更新偏好，在更新面板設定：新版本是否自動在背景下載，
+     * 以及使用者願意收到哪些提示等級。
      */
     data class UpdatePreferences(
         val autoBackground: Boolean = DefaultSettings.updateAutoBackground,
@@ -301,11 +297,11 @@ object SettingsStore {
     }
 
     /**
-     * Volume-key bindings, set on the 按鍵綁定 card.
+     * 音量鍵綁定，在按鍵綁定卡片設定。
      *
-     * Read on every key event by [com.clydecole.capask4ui.service.CapAskAccessibilityService],
-     * so a change applies on the very next press. Missing prefs fall back to [KeyBindings]'s
-     * defaults: 短按音量+ = XML, 長按音量+ = 截圖, everything else passes through.
+     * [com.clydecole.capask4ui.service.CapAskAccessibilityService] 會在每個按鍵事件讀取，
+     * 所以變更在下一次按鍵就生效。沒有偏好設定時回退到 [KeyBindings] 的預設值：
+     * 短按音量+ = XML，長按音量+ = 截圖，其餘不攔截。
      */
     val keyBindings: KeyBindings
         get() {
@@ -351,7 +347,7 @@ object SettingsStore {
     }
 
     /**
-     * False on a fresh install, true once the user has finished the two setup pages.
+     * 全新安裝時為 false，使用者完成兩頁設定引導後為 true。
      */
     var onboardingDone: Boolean
         get() = sharedPrefs()?.getBoolean(KEY_ONBOARDED, false) == true
@@ -360,8 +356,8 @@ object SettingsStore {
         }
 
     /**
-     * The user confirmed, after checking the system page, that heads-up banners are on.
-     * Android offers no way to read that checkbox, so this flag is the only reliable signal.
+     * 使用者確認過系統頁面、表示橫幅通知已開啟。Android 沒有辦法讀取那個核取方塊，
+     * 所以這個旗標是唯一可靠的依據。
      */
     var bannerConfirmed: Boolean
         get() = sharedPrefs()?.getBoolean(KEY_BANNER_CONFIRMED, false) == true
@@ -370,10 +366,10 @@ object SettingsStore {
         }
 
     /**
-     * The user ticked 「我已閱讀並了解 Apache 2.0 授權條款」 on the first onboarding page.
+     * 使用者在引導第一頁勾選了「我已閱讀並了解 Apache 2.0 授權條款」。
      *
-     * Kept on purpose by [reset]: resetting settings must not replay the licence page, and the
-     * flag is the only record that the licence notice was shown with this install.
+     * [reset] 刻意保留它：恢復預設值不應重播授權頁，而這個旗標是這次安裝
+     * 曾顯示授權聲明的唯一紀錄。
      */
     var licenseAccepted: Boolean
         get() = sharedPrefs()?.getBoolean(KEY_LICENSE_ACCEPTED, false) == true
@@ -382,13 +378,13 @@ object SettingsStore {
         }
 
     fun save(apiKey: String, baseUrl: String, model: String) {
-        // Managed build: AI values come from the APK only, so there is nothing to store.
+        // 受管版本：AI 值只來自 APK，沒有東西需要儲存。
         if (BuildConfig.AI_CONFIG_LOCKED) return
         val prefs = sharedPrefs() ?: return
         val trimmedKey = apiKey.trim()
-        // Encrypt before touching the prefs so a failure cannot leave a half-written edit.
-        // If the Keystore cannot encrypt, clear the stored key rather than ever writing
-        // plaintext; the settings screen will show it as missing.
+        // 先加密再動偏好設定，失敗時才不會留下寫到一半的編輯。
+        // 如果 Keystore 無法加密，就清除已存的 key，絕不寫入
+        // 明文；設定頁會顯示為尚未設定。
         val sealed = trimmedKey.takeIf { it.isNotEmpty() }?.let { ApiKeyCrypto.encrypt(it) }
         prefs.edit {
             if (sealed != null) {
@@ -403,11 +399,9 @@ object SettingsStore {
     }
 
     /**
-     * Drops every saved value so the build-time defaults from [DefaultSettings] apply again:
-     * AI values, haptics, the refresh rate, the UI scale, the UI language, update preferences
-     * and the key bindings.
-     * The onboarding flag is kept on purpose — resetting settings must not replay the first-run
-     * tutorial.
+     * 清除所有已儲存的值，讓 [DefaultSettings] 的建置時預設值重新生效：
+     * AI 值、震動、螢幕刷新率、介面縮放、介面語言、更新偏好與按鍵綁定。
+     * 引導旗標會刻意保留 — 恢復預設值不應重播首次引導。
      */
     fun reset() {
         sharedPrefs()?.edit {

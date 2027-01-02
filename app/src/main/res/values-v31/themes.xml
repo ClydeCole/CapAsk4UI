@@ -1,7 +1,7 @@
 <resources>
     <!--
-      Android 12+ shows its platform splash before the Compose aurora splash. Use the same
-      light background colour even in dark mode so the launch does not flash dark first.
+      Android 12+ 會在 Compose 極光閃屏之前顯示平台閃屏。即使深色模式也用相同的
+      淺色背景，讓啟動時不會先閃一下深色。
     -->
     <style name="Theme.CapAsk4UI" parent="Theme.CapAsk4UI.Base">
         <item name="android:windowSplashScreenBackground">@color/splash_system_background</item>

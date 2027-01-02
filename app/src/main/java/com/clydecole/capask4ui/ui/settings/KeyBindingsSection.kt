@@ -54,9 +54,8 @@ import com.clydecole.capask4ui.ui.ScaledDensity
 import com.clydecole.capask4ui.ui.labelRes
 
 /**
- * `按鍵綁定` section popup: the six volume-key gestures, each with a switch and the action
- * selector that grows open when it is on, plus the 雙擊間隔 selector while a double press is
- * actually bound.
+ * `按鍵綁定` 區塊彈出視窗：六個音量鍵手勢，每個都有開關與開啟時展開的動作選擇器，
+ * 另外在真的有綁定雙擊時顯示雙擊間隔選擇器。
  */
 @Composable
 internal fun KeyBindingsSection(
@@ -65,16 +64,16 @@ internal fun KeyBindingsSection(
     onChange: (KeyBindings) -> Unit,
     onDismiss: () -> Unit,
 ) {
-    // Keyed on open: when the popup closes (and on the next open) the measured reveal height
-    // must start fresh at 0, otherwise a previous expanded state leaves a stale value that
-    // shifts the collapsed opening position.
+    // 以開啟狀態為 key：彈出視窗關閉時（以及下次開啟時）量到的展開高度必須歸零，
+    // 否則上一次展開的狀態會留下舊值，
+    // 讓收合時的開啟位置偏移。
     val revealHeight = remember(open) { RevealHeight() }
     SettingsSectionCard(
         open = open,
         title = stringResource(R.string.settings_key_bindings),
         onDismiss = onDismiss,
-        // The 雙擊間隔 block grows out of the bottom: keep the card top and rows above it
-        // still instead of recentering the whole popup.
+        // 雙擊間隔區塊從底部長出：保持卡片頂端與上方各列不動，
+        // 不要讓整個彈出視窗重新置中。
         anchorTopOnResize = true,
         revealedHeightPx = { revealHeight.px },
     ) {
@@ -110,9 +109,9 @@ internal fun KeyBindingsSection(
         )
 
         Spacer(modifier = Modifier.height(12.dp))
-        // 雙擊間隔 only exists while a 雙擊 gesture is actually bound: an interval for a
-        // gesture that cannot fire is noise. Everything sits in one Column because
-        // RevealBlock's AnimatedVisibility stacks loose siblings on top of each other.
+        // 雙擊間隔只在真的有綁定雙擊手勢時存在：對一個無法觸發的手勢設定間隔只是雜訊。
+        // 全部放在同一個 Column，因為 RevealBlock 的 AnimatedVisibility
+        // 會把分散的兄弟節點疊在一起。
         RevealBlock(
             visible = bindings.doubleUp.enabled || bindings.doubleDown.enabled,
         ) {
@@ -139,8 +138,7 @@ internal fun KeyBindingsSection(
 }
 
 /**
- * One 音量+/音量− group inside the 按鍵綁定 card: three gestures, each a switch plus the action
- * selector that grows open when it is on.
+ * 按鍵綁定卡片內的一個音量+／音量−群組：三個手勢，每個都有開關與開啟時展開的動作選擇器。
  */
 @Composable
 private fun KeyBindingGroup(
@@ -176,39 +174,38 @@ private fun KeyBindingGroup(
     )
 }
 
-/** Buzz for "your 500ms hold landed" — deliberately tiny, it is a hint, not an alarm. */
+/** 為「你的 500ms 長按已成立」震動 — 刻意很小，只是提示，不是警報。 */
 private const val HintVibrationMillis = 25L
 
-/** Measured height of the bottom 雙擊間隔 reveal, written during its layout pass. */
+/** 底部雙擊間隔展開區的量測高度，在其 layout 階段寫入。 */
 private class RevealHeight {
     var px: Int = 0
 }
 
 /**
- * Width of the three-segment mode selector that sits between the label and the switch.
- * 144dp keeps ~40dp per segment (「XML」 and 「截圖」 fit); it grows by one switch width,
- * capped at the space left between the label text and the switch on narrow screens.
+ * 位於標籤與開關之間的三段模式選擇器寬度。144dp 讓每段約 40dp
+ * （「XML」與「截圖」放得下）；它會再加一個開關寬度，在窄螢幕上
+ * 以標籤文字與開關之間剩餘的空間為上限。
  */
 private val InlineSelectorWidth = 144.dp
 
-/** Gap between the selector and the switch. */
+/** 選擇器與開關之間的間距。 */
 private val SelectorSwitchGap = 10.dp
 
-/** Visual gap so the selector stops just before the label text. */
+/** 視覺間距，讓選擇器剛好停在標籤文字之前。 */
 private val SelectorLabelClearance = 8.dp
 
-/** The explanation bubble is a floating window, so it needs its own width. */
+/** 說明氣泡是浮動視窗，所以需要自己的寬度。 */
 private val HintBubbleWidth = 300.dp
 
-/** A row is 52dp; the selector is shorter, so the row height never changes with the switch. */
+/** 一列高 52dp；選擇器較矮，所以列高不會隨開關改變。 */
 private val GestureRowHeight = 52.dp
 
 /**
- * One gesture: `短按  [XML|截圖|空]  (switch)`.
+ * 一個手勢：`短按  [XML|截圖|空]  (開關)`。
  *
- * The selector sits **between** the label and the switch so switching a gesture on cannot
- * change the row's height — the keys popup keeps its shape, and the 雙擊間隔 block below never
- * jumps under the finger.
+ * 選擇器位於標籤與開關**之間**，所以開啟手勢不會改變列高 —
+ * 按鍵彈出視窗維持形狀，下方的雙擊間隔區塊也不會在手指底下跳動。
  */
 @Composable
 private fun GestureRow(
@@ -217,16 +214,16 @@ private fun GestureRow(
     onChange: (KeyBinding) -> Unit,
 ) {
     val context = LocalContext.current
-    // The mode whose explanation bubble is up. Held, not toggled: it appears while the finger
-    // is down and goes away as soon as it lifts.
+    // 目前顯示說明氣泡的模式。按住而非切換：手指按下時出現，
+    // 一放開就消失。
     var hintAction by remember { mutableStateOf(KeyAction.XML) }
     var hintVisible by remember { mutableStateOf(false) }
 
     val density = LocalDensity.current
     val labelStyle = MaterialTheme.typography.bodyLarge
     val textMeasurer = rememberTextMeasurer()
-    // Measured synchronously so the selector can stop at the label's exact edge without a
-    // one-frame squeeze of the text.
+    // 同步量測，讓選擇器能停在標籤的精確邊緣，不會有
+    // 一格擠壓文字的情況。
     val labelWidth = remember(label, labelStyle, density, textMeasurer) {
         with(density) {
             textMeasurer.measure(text = label, style = labelStyle).size.width.toDp()
@@ -265,8 +262,8 @@ private fun GestureRow(
                         onChange(binding.copy(action = it))
                     },
                     onLongPress = { action ->
-                        // Only the mode that is actually selected can explain itself; the
-                        // others are one tap away and need no legend.
+                        // 只有實際選中的模式能解釋自己；其他模式點一下就到，
+                        // 不需要圖例。
                         if (action == binding.action) {
                             if (Haptics.isEnabled(Haptics.ClickKind.Segment)) {
                                 Haptics.tick(context, HintVibrationMillis)
@@ -289,8 +286,8 @@ private fun GestureRow(
             )
         }
 
-        // A bubble, not a block: it floats over the rows above and disappears on release, so
-        // asking "what does this mode do?" never moves the popup's content.
+        // 是氣泡，不是區塊：它浮在上方各列之上、放開就消失，
+        // 所以問「這個模式做什麼？」永遠不會移動彈出視窗的內容。
         if (hintVisible) {
             HintBubble { ActionHint(hintAction) }
         }
@@ -298,8 +295,8 @@ private fun GestureRow(
 }
 
 /**
- * What one [KeyAction] does, in the words of the people who use it. Shown only while the
- * selected mode is held, so the 按鍵綁定 popup does not carry six legends nobody reads.
+ * 一個 [KeyAction] 做什麼，用使用者看得懂的話說。只在按住選中模式時顯示，
+ * 讓按鍵綁定彈出視窗不必帶著六段沒人看的圖例。
  */
 @Composable
 private fun ActionHint(action: KeyAction) {
@@ -327,9 +324,8 @@ private fun ActionHint(action: KeyAction) {
 }
 
 /**
- * Floating bubble for [ActionHint]. A `Popup` (not a child of the row) on purpose: it must
- * cover the rows above without being clipped by the popup's scroll container, and it must not
- * take part in layout at all.
+ * [ActionHint] 的浮動氣泡。刻意使用 `Popup`（不是列的子公司）：它必須蓋住上方各列
+ * 又不被彈出視窗的捲動容器裁切，而且完全不能參與 layout。
  */
 @Composable
 private fun HintBubble(content: @Composable () -> Unit) {
@@ -342,7 +338,7 @@ private fun HintBubble(content: @Composable () -> Unit) {
                 layoutDirection: LayoutDirection,
                 popupContentSize: IntSize,
             ): IntOffset {
-                // Centred on the row, sitting just above it, then kept inside the window.
+                // 以列為中心、停在列正上方，再限制在視窗內。
                 val x = (anchorBounds.center.x - popupContentSize.width / 2)
                     .coerceIn(0, (windowSize.width - popupContentSize.width).coerceAtLeast(0))
                 val y = (anchorBounds.top - popupContentSize.height - gapPx).coerceAtLeast(0)
@@ -352,7 +348,7 @@ private fun HintBubble(content: @Composable () -> Unit) {
     }
     Popup(
         popupPositionProvider = provider,
-        // Never focusable: the finger is still holding a segment in the dialog below.
+        // 永不取得焦點：手指還按著下方對話框裡的一段。
         properties = PopupProperties(focusable = false),
     ) {
         ScaledDensity {
@@ -387,8 +383,8 @@ private fun KeyActionSelector(
 @Composable
 private fun DoublePressIntervalControl(value: Int, onSelect: (Int) -> Unit) {
     val colors = LocalCapAskColors.current
-    // Everything sits in one Column: `AnimatedVisibility` (RevealBlock) stacks overlapping at
-    // the same origin, so loose siblings would put the selector on top of the label row.
+    // 全部放在同一個 Column：`AnimatedVisibility`（RevealBlock）會從同一原點疊放，
+    // 分散的兄弟節點會讓選擇器蓋在標籤列上。
     Column(modifier = Modifier.fillMaxWidth()) {
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -406,8 +402,8 @@ private fun DoublePressIntervalControl(value: Int, onSelect: (Int) -> Unit) {
                 color = colors.muted,
             )
         }
-        // 12dp, not 8: at 8 the label row and the selector read as one block and the thumb
-        // looked glued to the text above it.
+        // 用 12dp 而非 8：8 時標籤列與選擇器看起來像同一塊，滑塊
+        // 像黏在上方文字上。
         Spacer(modifier = Modifier.height(12.dp))
 
         val options = KeyBindings.DOUBLE_PRESS_OPTIONS

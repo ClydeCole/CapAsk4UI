@@ -48,12 +48,12 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 
-/** Same top inset as the settings page: the floating back circle lives above the content. */
+/** 與設定頁相同的上方內距：浮動返回圓鈕位於內容上方。 */
 internal val LogsBackInset = 16.dp + CircleButtonSize + 16.dp
 
 /**
- * Shared full-screen shell for `日誌` and its subpages. The floating 返回 circle is drawn by
- * `MainActivity` outside the animated panel; this only reserves room for it.
+ * `日誌` 及其子頁共用的全螢幕外殼。浮動返回圓鈕由 `MainActivity` 畫在動畫面板之外；
+ * 這裡只負責預留空間給它。
  */
 @Composable
 internal fun LogsScaffold(content: @Composable ColumnScope.() -> Unit) {
@@ -98,8 +98,7 @@ internal fun LogsScaffold(content: @Composable ColumnScope.() -> Unit) {
 }
 
 /**
- * One line in a log group. Pass [onClick] for navigation; omit it for a read-only value such
- * as 目前日誌.
+ * 日誌群組中的一行。需要導覽時傳 [onClick]；唯讀值（例如目前日誌）則不傳。
  */
 @Composable
 internal fun LogsInfoRow(
@@ -159,7 +158,7 @@ internal fun LogsInfoRow(
     }
 }
 
-/** Pale blue label used beside a card title, e.g. 可檢視明細. */
+/** 卡片標題旁的淡藍色標籤，例如「可檢視明細」。 */
 @Composable
 internal fun InfoPill(text: String) {
     val colors = LocalCapAskColors.current
@@ -177,7 +176,7 @@ internal fun InfoPill(text: String) {
     )
 }
 
-/** Leading rounded icon + title/subtitle + trailing slot, used by the 導出與刪除 rows. */
+/** 前導圓角圖示 + 標題／副標題 + 尾端 slot，用於導出與刪除列。 */
 @Composable
 private fun LogsActionRow(
     @DrawableRes iconRes: Int,
@@ -240,7 +239,7 @@ private fun LogsActionRow(
     }
 }
 
-/** 導出診斷日誌 row: blue upload icon, description, chevron. */
+/** 導出診斷日誌列：藍色上傳圖示、說明、箭頭。 */
 @Composable
 internal fun LogsExportRow(
     title: String,
@@ -272,7 +271,7 @@ internal fun LogsExportRow(
     )
 }
 
-/** Delete row: red trash icon, red label and 不可復原. Dims when there is nothing to delete. */
+/** 刪除列：紅色垃圾桶圖示、紅字標籤與「不可復原」。沒有東西可刪時變暗。 */
 @Composable
 internal fun LogsDeleteRow(
     label: String,

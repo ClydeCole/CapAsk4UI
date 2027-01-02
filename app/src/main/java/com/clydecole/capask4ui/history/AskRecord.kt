@@ -3,24 +3,22 @@ package com.clydecole.capask4ui.history
 import com.clydecole.capask4ui.config.KeyAction
 
 /**
- * One completed AI round, kept in memory for the user-facing 日誌記錄 section.
+ * 一次完成的 AI 問答，留在記憶體中供面向使用者的日誌記錄區塊使用。
  *
- * This is deliberately **not** the diagnostic log: it may hold the screen text and the exact
- * JPEG that was sent to the model, because the user asked to review what the AI saw. The
- * diagnostic log stays metadata-only.
+ * 這刻意**不是**診斷日誌：它可能保存螢幕文字與實際送給模型的 JPEG，
+ * 因為使用者要求檢視 AI 看到了什麼。診斷日誌則維持只有中繼資料。
  *
- * Version 1 keeps only the latest record in memory. Persistence (and therefore history) comes
- * later, at which point the JPEG goes to `noBackupFilesDir` and this object gains an id that
- * points at it.
+ * 第 1 版只在記憶體保留最新一筆。持久化（以及歷史）是之後的事，
+ * 屆時 JPEG 會存到 `noBackupFilesDir`，這個物件也會加上指向它的 id。
  */
 data class AskRecord(
     val id: Long,
-    /** Wall-clock time for display, e.g. `18:20:35`. */
+    /** 顯示用的牆上時鐘時間，例如 `18:20:35`。 */
     val createdAt: Long,
     val mode: KeyAction,
-    /** XML path: the exact text that was put in the user message. */
+    /** XML 路徑：實際放進使用者訊息的文字。 */
     val inputText: String?,
-    /** Screenshot path: the exact JPEG that was base64-encoded for `image_url`. */
+    /** 截圖路徑：實際被 base64 編碼放進 `image_url` 的 JPEG。 */
     val imageJpeg: ByteArray?,
     val imageWidth: Int,
     val imageHeight: Int,
@@ -29,17 +27,17 @@ data class AskRecord(
     val error: String?,
     val model: String,
     val host: String,
-    /** Key-down → action accepted. Includes the 500ms hold / double-press window. */
+    /** 按下按鍵 → 動作被接受。包含 500ms 長按／雙擊等待視窗。 */
     val gestureMs: Long,
-    /** Read screen text or take + encode the screenshot. */
+    /** 讀取螢幕文字，或截圖並編碼。 */
     val captureMs: Long,
-    /** HTTP request to the AI endpoint. */
+    /** 向 AI 端點發出 HTTP 請求。 */
     val aiMs: Long,
-    /** Key-down → answer/error received. */
+    /** 按下按鍵 → 收到答案／錯誤。 */
     val totalMs: Long,
     val inputChars: Int,
     val answerChars: Int,
-    /** Persisted JPEG path. Null for the in-memory latest record or a failed capture. */
+    /** 已持久化的 JPEG 路徑。記憶體中的最新紀錄或截圖失敗時為 null。 */
     val imagePath: String? = null,
 ) {
     val isSuccess: Boolean get() = error == null && answer != null

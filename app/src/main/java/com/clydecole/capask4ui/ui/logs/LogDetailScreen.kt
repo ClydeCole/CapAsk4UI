@@ -74,14 +74,13 @@ private val CardPaddingTop = 50.dp
 private val CardPaddingBottom = 70.dp
 
 /**
- * Log detail popup. The slider structure comes from the reference sample:
- * - `HorizontalPager` with asymmetric content padding so the current card sits left/center;
- * - subsequent cards stay behind it with a 26dp peek and a slight scale/alpha falloff;
- * - `pageOffset` decides zIndex, translation, scale and opacity;
- * - tapping a peeking card scrolls it to the front.
+ * 日誌詳情彈出視窗。滑動結構取自參考範例：
+ * - `HorizontalPager` 搭配不對稱的內容內距，讓目前卡片停在左側／中央；
+ * - 後續卡片留在它後面，露出 26dp 並稍微縮小、降低透明度；
+ * - `pageOffset` 決定 zIndex、位移、縮放與透明度；
+ * - 點擊露出一角的卡片會將它滑到最前面。
  *
- * The sample's poster gradients, title/copy and page dots are deliberately not copied; the
- * card body is our own log detail.
+ * 刻意不複製範例的海報漸層、標題／文案與頁面圓點；卡片內容是我們自己的日誌詳情。
  */
 @Composable
 internal fun LogDetailDialog(
@@ -107,9 +106,9 @@ internal fun LogDetailDialog(
                     initialId = initialId,
                 )
 
-                // Tapping the margin around the top card dismisses the dialog. The top card is
-                // always the one at the pager's current position; translated-away cards do not
-                // count. The strips sit above the pager but never overlap the card itself.
+                // 點擊最上層卡片周圍的邊距會關閉對話框。最上層卡片永遠是
+                // pager 目前位置的那張；被移走的卡片不算。這些條帶疊在 pager 之上，
+                // 但永遠不會蓋到卡片本身。
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()

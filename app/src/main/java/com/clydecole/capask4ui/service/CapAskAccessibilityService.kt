@@ -31,20 +31,20 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 
 /**
- * Turns volume-key gestures into an AI request.
+ * 把音量鍵手勢轉換成 AI 請求。
  *
- * 短按 / 長按 / 雙擊 are read from [SettingsStore.keyBindings] on **every** event, so a change on
- * the settings screen applies on the next press without restarting the service.
+ * 短按／長按／雙擊在**每個**按鍵事件都會從 [SettingsStore.keyBindings] 重新讀取，所以設定頁
+ * 的變更在下一次按鍵就生效，不必重啟服務。
  *
- * Gesture rules (see [handleDown] / [handleUp]):
- * - Holding for [KeyBindings.LONG_PRESS_MILLIS] fires the long-press binding **while the finger
- *   is still down** and buzzes, which is the user's signal that they can let go.
- * - Releasing earlier is a short press. It fires on release — except when 雙擊 is bound, where it
- *   has to wait [KeyBindings.doublePressMillis] to make sure no second tap follows.
- * - A second press inside that window cancels the pending single and runs the double binding.
+ * 手勢規則（見 [handleDown] / [handleUp]）：
+ * - 按住 [KeyBindings.LONG_PRESS_MILLIS] 會在**手指還按著時**就觸發長按綁定並震動，
+ *   這是告訴使用者可以放開的訊號。
+ * - 提早放開就是短按。短按在放開時觸發 — 但若綁定了雙擊，就必須等
+ *   [KeyBindings.doublePressMillis]，確認沒有第二次點擊。
+ * - 在這個視窗內再按一次，會取消待決的單擊並執行雙擊綁定。
  *
- * Every decision is also written to [Diagnostics]. That log is metadata only: key names, action
- * names, durations and lengths. It must never contain screen text, answers or the API key.
+ * 每個判斷也都會寫入 [Diagnostics]。那份日誌只有中繼資料：按鍵名稱、動作名稱、耗時與長度。
+ * 絕不能包含螢幕文字、答案或 API key。
  */
 class CapAskAccessibilityService : AccessibilityService() {
 
@@ -52,34 +52,34 @@ class CapAskAccessibilityService : AccessibilityService() {
     private val busy = Mutex()
     private val ai = AiClient()
 
-    /** One state machine per physical key, so the two volume keys cannot interfere. */
+    /** 每顆實體按鍵一個狀態機，讓兩顆音量鍵不會互相干擾。 */
     private val gestures = HashMap<Int, Gesture>()
 
     private fun gestureFor(keyCode: Int): Gesture = gestures.getOrPut(keyCode) { Gesture() }
 
     private class Gesture {
         /**
-         * Incremented on every press. A timer only fires for the press it was started for, so a
-         * stale long-press / pending-single job can never act on a newer gesture.
+         * 每次按鍵都遞增。計時器只會為啟動它的那次按鍵觸發，所以過期的長按／待決單擊工作
+         * 絕不會作用在較新的手勢上。
          */
         var pressToken = 0L
 
-        /** Correlates every log line of one press; a double press reuses the first press's id. */
+        /** 串起同一次按鍵的所有日誌行；雙擊會沿用第一次按鍵的 id。 */
         var trace = 0L
 
-        /** Uptime of the first key-down of this trace, for the user-facing total duration. */
+        /** 這條 trace 第一次按下的 uptime，用於給使用者看的總耗時。 */
         var gestureStartedAt = 0L
 
-        /** Uptime of the last key-down, used for the `held_ms` field. */
+        /** 最後一次按下的 uptime，用於 `held_ms` 欄位。 */
         var downAt = 0L
 
         var longFired = false
         var longJob: Job? = null
 
-        /** Set while a finished short press waits out the double-press window. */
+        /** 短按完成後等待雙擊視窗時設定。 */
         var pendingSingle: Job? = null
 
-        /** True while the second press of a double press is in progress. */
+        /** 雙擊的第二次按下進行中時為 true。 */
         var doubleCandidate = false
     }
 
@@ -110,8 +110,8 @@ class CapAskAccessibilityService : AccessibilityService() {
         val bindings = SettingsStore.keyBindings
         val volumeUp = keyCode == KeyEvent.KEYCODE_VOLUME_UP
 
-        // Nothing bound -> let the system handle it (volume still works). Log only the first
-        // down: repeats and the matching up would otherwise flood the log file.
+        // 沒有綁定 -> 交給系統處理（音量仍然可用）。只記錄第一次
+        // 按下：否則 repeat 與對應的放開會把日誌檔灌爆。
         if (!bindings.intercepts(volumeUp)) {
             if (event.action == KeyEvent.ACTION_DOWN && event.repeatCount == 0) {
                 Diagnostics.debug(
@@ -128,16 +128,16 @@ class CapAskAccessibilityService : AccessibilityService() {
             KeyEvent.ACTION_UP -> handleUp(volumeUp, bindings)
         }
 
-        // Swallow every event of a bound key, including repeats and the final up, so the OS
-        // never also changes the volume.
+        // 吃掉已綁定按鍵的所有事件，包含 repeat 與最後的放開，讓系統
+        // 不會同時改變音量。
         return true
     }
 
     private fun handleDown(volumeUp: Boolean, bindings: KeyBindings) {
         val gesture = gestureFor(keyCodeOf(volumeUp))
         val now = SystemClock.uptimeMillis()
-        // A second press inside the double window is the second half of the same gesture, so it
-        // keeps the first press's trace id and start time.
+        // 雙擊視窗內的第二次按下是同一手勢的後半段，所以
+        // 沿用第一次按下的 trace id 與開始時間。
         val trace = if (gesture.pendingSingle != null) {
             gesture.trace
         } else {
@@ -159,7 +159,7 @@ class CapAskAccessibilityService : AccessibilityService() {
             "bindings" to bindings.summary(),
         )
 
-        // A second press inside the double window: this is a double press, not another single.
+        // 雙擊視窗內的第二次按下：這是雙擊，不是又一次單擊。
         if (gesture.pendingSingle != null) {
             gesture.pendingSingle?.cancel()
             gesture.pendingSingle = null
@@ -187,7 +187,7 @@ class CapAskAccessibilityService : AccessibilityService() {
                     "gesture" to "long",
                     "action" to long.action.name,
                 )
-                // Fires while the key is still held; the buzz tells the user to let go.
+                // 按鍵還按著時就觸發；震動告訴使用者可以放開。
                 dispatch(trace, long.action, gesture.gestureStartedAt)
             }
         }
@@ -213,7 +213,7 @@ class CapAskAccessibilityService : AccessibilityService() {
         gesture.longJob?.cancel()
         gesture.longJob = null
 
-        // The long-press action already ran; this release must not also count as a short press.
+        // 長按動作已經執行了；這次放開不能再算成短按。
         if (gesture.longFired) {
             gesture.longFired = false
             gesture.doubleCandidate = false
@@ -224,7 +224,7 @@ class CapAskAccessibilityService : AccessibilityService() {
         val short = bindings.short(volumeUp)
         val double = bindings.double(volumeUp)
 
-        // Second press of a double press: fire on its release.
+        // 雙擊的第二次按下：在放開時觸發。
         if (gesture.doubleCandidate) {
             gesture.doubleCandidate = false
             if (double.enabled) {
@@ -242,7 +242,7 @@ class CapAskAccessibilityService : AccessibilityService() {
         }
 
         if (double.enabled) {
-            // Wait out the window before committing to "single". Only this path adds latency.
+            // 等完視窗才確定是「單擊」。只有這條路徑會增加延遲。
             val token = gesture.pressToken
             Diagnostics.debug(
                 gesture.trace,
@@ -299,12 +299,11 @@ class CapAskAccessibilityService : AccessibilityService() {
     }
 
     /**
-     * Runs at most one request at a time. The buzz happens here, at the moment the action is
-     * actually accepted: a press that is dropped because a request is already running must not
-     * feel like it did something.
+     * 一次最多執行一個請求。震動在這裡發生，也就是動作真正被接受的那一刻：
+     * 因為已有請求在跑而被丟棄的按鍵，不能讓使用者覺得有反應。
      *
-     * The same run object collects what the UI needs (input, answer, stage durations) and is
-     * published to [AskSessionStore] in `finally`, so a failed request is still inspectable.
+     * 同一個 run 物件會收集 UI 需要的資料（輸入、答案、各階段耗時），並在 `finally`
+     * 發佈到 [AskSessionStore]，所以失敗的請求仍然可以檢視。
      */
     private fun request(
         trace: Long,
@@ -367,7 +366,7 @@ class CapAskAccessibilityService : AccessibilityService() {
         }
     }
 
-    /** Mutable fields for one request; becomes an immutable [AskRecord] when it finishes. */
+    /** 一次請求的可變欄位；完成後變成不可變的 [AskRecord]。 */
     private class AskRun(
         val mode: KeyAction,
         val createdAt: Long,
@@ -507,8 +506,8 @@ class CapAskAccessibilityService : AccessibilityService() {
     }
 
     /**
-     * Logs that a notification was submitted. Whether it is actually visible depends on the
-     * permission / channel / DND state, which [Notifier] handles separately.
+     * 記錄通知已送出。實際是否看得到取決於權限／頻道／勿擾狀態，
+     * 那些由 [Notifier] 另外處理。
      */
     private fun notifyUser(trace: Long, title: String, message: String) {
         Diagnostics.event(
@@ -526,12 +525,12 @@ class CapAskAccessibilityService : AccessibilityService() {
     private fun keyName(volumeUp: Boolean): String =
         if (volumeUp) "VOLUME_UP" else "VOLUME_DOWN"
 
-    /** Only the host, never the full endpoint (paths can identify a private proxy). */
+    /** 只記主機，不記完整端點（路徑可能辨識出私人代理）。 */
     private fun hostOf(baseUrl: String): String = runCatching {
         URI(baseUrl).host ?: "unknown"
     }.getOrDefault("unknown")
 
-    /** Compact `bindings=` field so one line says which gestures the service will intercept. */
+    /** 精簡的 `bindings=` 欄位，讓一行就能看出服務會攔截哪些手勢。 */
     private fun KeyBindings.summary(): String =
         "up:[short=${shortUp.summary()},long=${longUp.summary()},double=${doubleUp.summary()}]" +
             " down:[short=${shortDown.summary()},long=${longDown.summary()},double=${doubleDown.summary()}]"

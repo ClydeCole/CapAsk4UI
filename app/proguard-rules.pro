@@ -1,16 +1,16 @@
-# R8 rules for the release build.
+# release 版本的 R8 規則。
 #
-# R8 does not encrypt string constants, so this file cannot hide the API key of a managed
-# build; it only shrinks the APK and renames classes so jadx output is harder to read.
+# R8 不會加密字串常數，所以這個檔案無法隱藏受管版本的 API key；
+# 它只會縮小 APK 並重新命名類別，讓 jadx 的輸出更難讀。
 #
-# Components declared in AndroidManifest.xml (MainActivity, CapAskAccessibilityService) are
-# kept automatically by AGP. The explicit rule below only documents that the service name is
-# part of the system contract and must not be renamed.
+# AndroidManifest.xml 中宣告的元件（MainActivity、CapAskAccessibilityService）
+# 會由 AGP 自動保留。下方明確的規則只是說明服務名稱是系統契約的一部分，
+# 不得重新命名。
 
 -keep class com.clydecole.capask4ui.service.CapAskAccessibilityService { *; }
 
-# Keep readable crash stack traces. The original source file name is replaced, but line numbers
-# stay; `build/outputs/mapping/release/mapping.txt` is required to de-obfuscate a stack trace
-# and is overwritten on every release build, so archive it together with each APK.
+# 保留可讀的當機堆疊。原始檔名會被替換，但行號會保留；
+# 需要 `build/outputs/mapping/release/mapping.txt` 才能反混淆堆疊，
+# 而它每次 release 建置都會被覆寫，所以請與每個 APK 一起封存。
 -keepattributes SourceFile,LineNumberTable
 -renamesourcefileattribute SourceFile

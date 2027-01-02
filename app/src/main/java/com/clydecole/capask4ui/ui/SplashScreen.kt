@@ -62,11 +62,10 @@ import com.clydecole.capask4ui.BuildConfig
 import kotlin.math.hypot
 
 /*
- * Aurora cold-start splash, ported from the user's capask_aurora_splash_screen.html.
- * It plays once per process launch, before onboarding or the main screen, and is never
- * skippable. The progress bar fills smoothly to nearly full, holds there while the startup
- * update check finishes (or waits up to one second), then finishes and reveals the app with
- * a circular clip.
+ * 極光冷啟動閃屏，移植自使用者的 capask_aurora_splash_screen.html。
+ * 每個行程啟動只播放一次，在引導或主畫面之前，且永遠不能跳過。
+ * 進度條會平滑填到接近全滿，在啟動更新檢查完成前停在那裡（最多等一秒），
+ * 接著完成並以圓形裁切揭示 App。
  */
 
 private const val SplashBaseMillis = 2_180L
@@ -77,7 +76,7 @@ private const val SplashFinishMillis = 180L
 private const val SplashExitMillis = 580L
 private const val SplashNearFull = 0.94f
 
-// Paths copied verbatim from res/drawable/ic_launcher.xml (the existing launcher mark).
+// 路徑逐字複製自 res/drawable/ic_launcher.xml（既有的啟動圖示）。
 private const val LauncherRingPath =
     "M54,28a26,26 0,1 0,0 52a26,26 0,1 0,0 -52zM54,38a16,16 0,1 1,0 32a16,16 0,1 1,0 -32z"
 private const val LauncherLine1Path = "M45,50h18v4h-18z"
@@ -106,8 +105,8 @@ private val RiseEasing = CubicBezierEasing(0.22f, 1f, 0.36f, 1f)
 private val BlobEasing = CubicBezierEasing(0.42f, 0f, 0.58f, 1f)
 private val BounceEasing = CubicBezierEasing(0.42f, 0f, 0.58f, 1f)
 
-// Fixed English splash copy: intentionally not in strings.xml, because it is identical in
-// every locale.
+// 固定的英文閃屏文案：刻意不放進 strings.xml，因為
+// 每個語系都相同。
 private const val SplashAuthor = "Clyde Cole"
 
 private enum class SplashStatus(val text: String) {
@@ -130,9 +129,8 @@ private fun mix(start: Float, stop: Float, fraction: Float): Float =
     start + (stop - start) * fraction
 
 /**
- * Full-screen aurora launch animation. [onWaitClosed] is called if the one-second update
- * grace period expires without a result; after that a late result must be deferred to the
- * next launch instead of popping up mid-use.
+ * 全螢幕極光啟動動畫。若一秒的更新寬限期到期仍沒有結果，會呼叫 [onWaitClosed]；
+ * 之後才到的結果必須延到下次啟動，不能在使用中途彈出。
  */
 @Composable
 internal fun SplashScreen(
@@ -225,7 +223,7 @@ internal fun SplashScreen(
         }
     }
 
-    // The splash cannot be dismissed early: swallow Back and all pointer input while visible.
+    // 閃屏不能提早關閉：顯示期間吃掉返回鍵與所有指標輸入。
     BackHandler(enabled = true) { }
     Box(
         modifier = Modifier
@@ -394,7 +392,7 @@ private fun SplashLogoStage(elapsedMs: Long) {
     }
 }
 
-/** Expanding rounded ripple behind the logo card, from capask_splash_screen_preview.html. */
+/** 標誌卡片後方擴散的圓角漣漪，來自 capask_splash_screen_preview.html。 */
 @Composable
 private fun RippleRing(elapsedMs: Long) {
     val raw = window(elapsedMs, 450L, 1_050L)
@@ -613,7 +611,7 @@ private fun SplashLoader(
     }
 }
 
-/** Three pastel dots bouncing left of the progress bar (same keyframes as the preview). */
+/** 進度條左側彈跳的三顆粉彩圓點（與預覽相同的 keyframes）。 */
 @Composable
 private fun BouncingDots(elapsedMs: Long) {
     Row(verticalAlignment = Alignment.CenterVertically) {

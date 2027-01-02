@@ -15,8 +15,8 @@ import androidx.compose.ui.unit.sp
 import com.clydecole.capask4ui.config.ThemeColor
 
 /**
- * Design tokens copied from Composables UI (composables.com/ui, MIT) so the app
- * looks like their card style without adding the library as a dependency.
+ * 從 Composables UI（composables.com/ui，MIT）複製的設計 token，讓 App
+ * 呈現他們的卡片風格，又不必把該函式庫加成相依。
  */
 @Immutable
 internal data class CapAskColors(
@@ -34,11 +34,11 @@ internal data class CapAskColors(
     val success: Color,
     val successContainer: Color,
     val onSuccessContainer: Color,
-    /** Pale blue label, e.g. 可檢視明細 next to a card title. */
+    /** 淡藍色標籤，例如卡片標題旁的「可檢視明細」。 */
     val infoContainer: Color,
     val onInfoContainer: Color,
     val glow: Color,
-    /** 震動時長 slider: pale grey in front of the ball, white behind it. */
+    /** 震動時長滑桿：滑塊前方淡灰、後方白色。 */
     val trackFront: Color,
     val trackBack: Color,
 )
@@ -89,7 +89,7 @@ private val DarkColors = CapAskColors(
 
 internal val LocalCapAskColors = staticCompositionLocalOf { LightColors }
 
-/** Selected button accent; nested [CapAskTheme] calls inherit it unless overridden. */
+/** 選定按鈕的強調色；巢狀 [CapAskTheme] 呼叫除非覆寫否則沿用。 */
 internal val LocalThemeColor = staticCompositionLocalOf { ThemeColor.Default }
 
 private val CapAskTypography = Typography().let { base ->
@@ -107,8 +107,8 @@ private val CapAskTypography = Typography().let { base ->
 }
 
 /**
- * Card-style theme for every screen. Follows the system light/dark setting; [themeColor]
- * overrides only `primary` / `onPrimary` (buttons), leaving the rest of the palette alone.
+ * 所有畫面的卡片風格主題。跟隨系統淺色／深色設定；[themeColor] 只覆寫
+ * `primary` / `onPrimary`（按鈕），其餘配色維持不變。
  */
 @Composable
 fun CapAskTheme(

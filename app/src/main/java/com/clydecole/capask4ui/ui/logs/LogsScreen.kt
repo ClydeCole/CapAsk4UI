@@ -53,13 +53,12 @@ import com.clydecole.capask4ui.ui.SettingsDialog
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
-/** Which page of the 日誌 panel is showing. Back always moves one step towards [Home]. */
+/** 日誌面板目前顯示哪一頁。返回永遠往 [Home] 退一步。 */
 enum class LogsPage { Home, List }
 
 /**
- * `日誌` panel: a full-screen sibling of 設定, opened from the settings entry and rendered by
- * `MainActivity` with the same floating 返回 circle. The record detail is a popup over this
- * panel, not another page.
+ * `日誌` 面板：與設定同級的全螢幕頁面，從設定入口開啟，由 `MainActivity` 以相同的浮動返回
+ * 圓鈕繪製。紀錄詳情是疊在這個面板上的彈出視窗，不是另一頁。
  */
 @Composable
 fun LogsScreen(

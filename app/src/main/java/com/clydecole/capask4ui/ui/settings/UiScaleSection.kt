@@ -9,11 +9,11 @@ import androidx.compose.ui.res.stringResource
 import com.clydecole.capask4ui.R
 
 /**
- * `縮放` section popup: picks how large the whole app UI is drawn (75%–125%).
+ * `縮放` 區塊彈出視窗：選擇整個 App UI 的繪製大小（75%–125%）。
  *
- * Unlike the other sections this one is **deferred**: tapping a segment only moves the local
- * `pending` selection, and the value is handed to [onDismiss] when the popup closes. That way
- * the page behind the popup does not resize while the user is still comparing percentages.
+ * 與其他區塊不同，這裡是**延後**的：點一段只會移動本地的 `pending` 選擇，
+ * 值在彈出視窗關閉時交給 [onDismiss]。這樣使用者還在比較百分比時，
+ * 後方頁面不會跟著縮放。
  */
 @Composable
 internal fun UiScaleSection(
@@ -22,8 +22,8 @@ internal fun UiScaleSection(
     options: List<Int>,
     onDismiss: (Int) -> Unit,
 ) {
-    // Re-seeded whenever the committed value changes (or after reopening), so a dismissed
-    // popup never leaves a stale pending choice behind.
+    // 已提交的值改變時（或重新開啟後）就重新填入，讓關閉的
+    // 彈出視窗不會留下過期的待決選擇。
     var pending by remember(selected) { mutableStateOf(selected) }
 
     SettingsSectionCard(

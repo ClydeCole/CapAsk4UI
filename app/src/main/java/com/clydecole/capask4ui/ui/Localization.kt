@@ -15,19 +15,19 @@ import com.clydecole.capask4ui.config.DefaultSettings
 import com.clydecole.capask4ui.config.KeyAction
 import com.clydecole.capask4ui.config.UiLanguage
 
-/** The language selected in settings; non-Compose code reads the same value from the store. */
+/** 設定頁選定的語言；非 Compose 程式碼從 store 讀取相同的值。 */
 val LocalAppLanguage = staticCompositionLocalOf { DefaultSettings.uiLanguage }
 
 /**
- * Localized [Resources] carried into `Dialog` / `Popup` compositions, whose built-in
- * [LocalResources] is shadowed by their own window context.
+ * 帶進 `Dialog` / `Popup` composition 的在地化 [Resources]；它們內建的
+ * [LocalResources] 會被自己的視窗 context 遮蔽。
  */
 val LocalAppResources = staticCompositionLocalOf<Resources?> { null }
 
 /**
- * Applies the chosen UI language to everything below, independent of the system locale.
- * Compose's `stringResource` reads [LocalResources], so the localized resources are provided
- * there as well as through [LocalAppResources].
+ * 把選定的介面語言套用到下方所有內容，與系統語系無關。
+ * Compose 的 `stringResource` 讀取 [LocalResources]，所以在地化資源會同時提供到
+ * 那裡與 [LocalAppResources]。
  */
 @Composable
 fun ProvideAppLocale(language: UiLanguage, content: @Composable () -> Unit) {
@@ -43,7 +43,7 @@ fun ProvideAppLocale(language: UiLanguage, content: @Composable () -> Unit) {
     )
 }
 
-/** Compact label for a key action inside the three-segment selector. */
+/** 三段選擇器內按鍵動作的精簡標籤。 */
 @StringRes
 internal fun KeyAction.labelRes(): Int = when (this) {
     KeyAction.XML -> R.string.action_xml

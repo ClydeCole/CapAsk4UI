@@ -70,9 +70,9 @@ internal fun OnboardingCard(
 ) {
     val colors = LocalCapAskColors.current
 
-    // Every page reveals its body from under the title, growing downwards. The reveal starts on
-    // the page's first frame (already true in the initial state) instead of on a state flip a
-    // frame later, which would show one flat card and then animate.
+    // 每一頁都從標題底下展開內容、往下生長。展開在頁面的第一個 frame 就開始
+    // （初始狀態已為 true），而不是晚一個 frame 才翻狀態，
+    // 否則會先看到一張平面的卡片再開始動。
     val reveal = remember { MutableTransitionState(false) }
     reveal.targetState = true
 
@@ -97,8 +97,8 @@ internal fun OnboardingCard(
             Spacer(modifier = Modifier.height(14.dp))
         }
         titleContent()
-        // Title and icon stay put; everything under them is clipped open from the top, so the
-        // card looks like it unfolds downwards instead of appearing whole.
+        // 標題與圖示不動；它們下方的一切從頂部裁切展開，讓卡片
+        // 看起來像往下展開，而不是整張突然出現。
         AnimatedVisibility(
             visibleState = reveal,
             enter = expandVertically(
@@ -116,7 +116,7 @@ internal fun OnboardingCard(
     }
 }
 
-/** The 22dp glyph inside an [OnboardingCard]'s 44dp tile. */
+/** [OnboardingCard] 44dp 方塊內的 22dp 字形。 */
 @Composable
 internal fun OnboardingTileIcon(icon: ImageVector) {
     Icon(
@@ -134,11 +134,11 @@ internal val LicenseTextStyle = TextStyle(
 )
 
 /**
- * Ease-in-out: starts from rest, accelerates, is fastest around the middle, then decelerates.
- * Symmetric on purpose (0.5, 0, 0.5, 1) — `FastOutSlowInEasing` peaks early, which on a short
- * unfold reads as "jump then stop" instead of a visible build-up.
+ * 緩入緩出：由靜止開始、加速、中段最快，然後減速。
+ * 刻意對稱（0.5, 0, 0.5, 1）— `FastOutSlowInEasing` 峰值太早，
+ * 在短展開上會讀成「跳一下然後停」，而不是看得到的逐步展開。
  */
 private val RevealEasing = CubicBezierEasing(0.5f, 0f, 0.5f, 1f)
 
-/** Slightly longer than the 220ms step slide, otherwise the curve is too quick to perceive. */
+/** 比 220ms 的步驟滑動稍長，否則曲線太快感受不到。 */
 private const val RevealMillis = 260

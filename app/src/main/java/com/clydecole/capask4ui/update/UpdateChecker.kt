@@ -18,8 +18,8 @@ internal sealed interface UpdateCheckResult {
 }
 
 /**
- * Fetches and validates the remote update manifest. Network failures are reported as
- * [UpdateCheckResult.Failed] and never thrown to the caller.
+ * 抓取並驗證遠端更新 manifest。網路失敗會回報為
+ * [UpdateCheckResult.Failed]，絕不擲回給呼叫端。
  */
 internal object UpdateChecker {
 
@@ -27,7 +27,7 @@ internal object UpdateChecker {
     private const val READ_TIMEOUT_MS = 10_000
     private const val MAX_MANIFEST_BYTES = 64 * 1024
 
-    /** HTTPS only in release; debug builds may use HTTP for local testing. */
+    /** release 只允許 HTTPS；debug 版本可用 HTTP 做本機測試。 */
     fun isAllowedUrl(raw: String): Boolean {
         val url = raw.trim()
         return url.startsWith("https://") || (BuildConfig.DEBUG && url.startsWith("http://"))
@@ -79,8 +79,8 @@ internal object UpdateChecker {
                 if (!isAllowedUrl(manifest.apkUrl)) {
                     updateCheckFailure("insecure_apk_url")
                 } else {
-                    // Cache every valid successful manifest so a later offline launch can
-                    // still compare the last known remote version with the installed one.
+                    // 快取每個有效且成功的 manifest，讓之後離線啟動時
+                    // 仍能比較最後已知的遠端版本與已安裝版本。
                     UpdateStore.saveLastManifest(context.applicationContext, manifest)
                     if (manifest.versionCode > BuildConfig.VERSION_CODE) {
                         Diagnostics.event(

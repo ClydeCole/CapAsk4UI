@@ -6,9 +6,8 @@ import android.content.res.Resources
 import androidx.annotation.StringRes
 
 /**
- * Resolves string resources in the language chosen in settings, independent of the system
- * locale. Compose screens get the same resources through `ProvideAppLocale`; non-UI code
- * (notifications, AI errors, screenshots) calls [string] so it follows the same setting.
+ * 依設定頁選定的語言解析字串資源，與系統語系無關。Compose 畫面透過 `ProvideAppLocale`
+ * 取得相同的資源；非 UI 程式碼（通知、AI 錯誤、截圖）呼叫 [string] 以遵循同一設定。
  */
 object AppResources {
 

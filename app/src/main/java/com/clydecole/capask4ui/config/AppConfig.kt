@@ -3,18 +3,18 @@ package com.clydecole.capask4ui.config
 import com.clydecole.capask4ui.BuildConfig
 
 object AppConfig {
-    /** Saved on the device when the user edits them in the settings screen. */
+    /** 使用者在設定頁修改後會存在裝置上。 */
     val apiKey: String get() = SettingsStore.apiKey
     val baseUrl: String get() = SettingsStore.baseUrl.trimEnd('/')
     val model: String get() = SettingsStore.model
 
     /**
-     * True in a managed build (`AI_CONFIG_LOCKED=true`): the AI endpoint, model and key are
-     * fixed by the APK, the settings screen hides them, and the user cannot change them.
+     * 受管版本（`AI_CONFIG_LOCKED=true`）為 true：AI 端點、模型與 key 由 APK 固定，
+     * 設定頁會隱藏這些欄位，使用者無法修改。
      */
     val aiLocked: Boolean get() = BuildConfig.AI_CONFIG_LOCKED
 
-    /** System prompt for the XML text path (短按). */
+    /** XML 文字路徑（短按）的 system prompt。 */
     val systemPrompt: String = """
         你是一名答題助手.
         [輸入結構]
@@ -41,10 +41,10 @@ object AppConfig {
     """.trimIndent()
 
     /**
-     * System prompt for the screenshot path (長按).
+     * 截圖路徑（長按）的 system prompt。
      *
-     * Copied verbatim from the Termux CapAsk `config.yaml` → `ai.image_system_prompt`, so both
-     * front ends ask for the same answer format. Change it here, not in the service.
+     * 逐字複製自 Termux 版 CapAsk 的 `config.yaml` → `ai.image_system_prompt`，
+     * 讓兩個前端要求相同的答案格式。要改就改這裡，不要改在服務裡。
      */
     val imageSystemPrompt: String = """
         你是一名答題助手, 請分析其中出現的問題並直接給出正確的答案.

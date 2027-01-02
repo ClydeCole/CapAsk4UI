@@ -5,7 +5,7 @@
     <string name="notification_channel_name">KI-Antworten</string>
     <string name="notification_channel_description">Zeigt KI-Antworten und Fehlermeldungen an</string>
 
-    <!-- Actions and common status labels -->
+    <!-- 動作與通用狀態標籤 -->
     <string name="action_back">Zurück</string>
     <string name="action_settings">Einstellungen</string>
     <string name="action_cancel">Abbrechen</string>
@@ -25,7 +25,7 @@
     <string name="status_off">Aus</string>
     <string name="option_auto">Automatisch</string>
 
-    <!-- Main screen -->
+    <!-- 主畫面 -->
     <string name="main_subtitle">Lautstärketasten → Bildschirm lesen → KI → Benachrichtigung</string>
     <string name="main_service_status">Dienststatus</string>
     <string name="main_service_running">CapAsk läuft</string>
@@ -41,7 +41,7 @@
     <string name="test_correct_notification">Angezeigt</string>
     <string name="test_incorrect_notification">Nicht angezeigt</string>
 
-    <!-- Onboarding -->
+    <!-- 首次引導 -->
     <string name="onboarding_language_title">Sprache wählen</string>
     <string name="onboarding_language_body">Wählen Sie die Oberflächensprache. Sie können sie später in den Einstellungen ändern.</string>
     <string name="onboarding_previous">Zurück</string>
@@ -61,7 +61,7 @@
     <string name="license_read_full">Ganze Lizenz lesen</string>
     <string name="license_agree">Ich habe die Apache-2.0-Lizenz gelesen und verstanden</string>
 
-    <!-- AI settings -->
+    <!-- AI 設定 -->
     <string name="settings_ai">KI-Einstellungen</string>
     <string name="ai_fetch_models_failed">Modellliste konnte nicht abgerufen werden</string>
     <string name="ai_key_section">API-Schlüssel</string>
@@ -79,7 +79,7 @@
     <string name="label_endpoint">Endpunkt</string>
     <string name="label_key">Schlüssel</string>
 
-    <!-- Settings page -->
+    <!-- 設定頁 -->
     <string name="settings_title">Einstellungen</string>
     <string name="settings_key_bindings">Tastenbelegung</string>
     <string name="settings_vibration">Vibration</string>
@@ -103,7 +103,7 @@
     <string name="vibration_summary_trigger">Lautstärketaste %1$d ms</string>
     <string name="vibration_summary_notification">Benachrichtigung %1$d ms</string>
 
-    <!-- Key bindings -->
+    <!-- 按鍵綁定 -->
     <string name="key_bindings_description">Aktivierte Tasten werden abgefangen, die Lautstärke bleibt unverändert; deaktivierte Tasten funktionieren normal.</string>
     <string name="volume_up">Lautstärke +</string>
     <string name="volume_down">Lautstärke −</string>
@@ -115,7 +115,7 @@
     <string name="key_action_none_hint">Keine: blockiert die Taste ohne Aktion.</string>
     <string name="double_press_interval">Doppeldruck-Intervall</string>
 
-    <!-- Vibration -->
+    <!-- 震動 -->
     <string name="vibration_preview_option_1">Option 1</string>
     <string name="vibration_preview_option_2">Option 2</string>
     <string name="vibration_preview_option_3">Option 3</string>
@@ -127,7 +127,7 @@
     <string name="vibration_notification">Benachrichtigung</string>
     <string name="vibration_duration">Vibrationsdauer</string>
 
-    <!-- Logs -->
+    <!-- 日誌 -->
     <string name="logs_title">Protokolle</string>
     <string name="logs_local_storage">Auf dem Gerät</string>
     <string name="logs_delete_history_title">Nutzerprotokolle löschen?</string>
@@ -175,7 +175,7 @@
     <string name="logs_share_subject">CapAsk4UI-Diagnoseprotokoll</string>
     <string name="logs_share_chooser">Diagnoseprotokoll teilen</string>
 
-    <!-- Notifications and error messages -->
+    <!-- 通知與錯誤訊息 -->
     <string name="notify_error_title">CapAsk-Fehler</string>
     <string name="error_no_screen_text">Kein Bildschirmtext gefunden</string>
     <string name="ai_error_locked">Diese Version hat keinen integrierten API-Schlüssel. Bitte den Anbieter kontaktieren.</string>
@@ -203,7 +203,7 @@
     <string name="capture_error_internal">System konnte keinen Screenshot erstellen. Erneut drücken.</string>
     <string name="capture_error_code">System konnte keinen Screenshot erstellen (Fehler %1$d).</string>
 
-    <!-- Update -->
+    <!-- 更新 -->
     <string name="update_page_title">Update</string>
     <string name="update_status_title">Versionsstatus</string>
     <string name="update_current_version">Aktuelle Version</string>

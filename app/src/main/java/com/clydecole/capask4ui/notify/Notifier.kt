@@ -73,8 +73,8 @@ object Notifier {
             "message_chars" to message.length,
         )
 
-        // The channel is created without a vibration pattern, so the buzz is ours: that way
-        // the 震動 card controls it and it works even when the channel was created earlier.
+        // 頻道建立時不設震動模式，所以震動由我們自己處理：這樣
+        // 「震動」卡片就能控制它，即使頻道較早建立也一樣有效。
         SettingsStore.vibration.let { vibration ->
             if (vibration.onNotification) {
                 Haptics.tick(context, vibration.notificationMillis.toLong())
@@ -83,9 +83,9 @@ object Notifier {
     }
 
     /**
-     * Opens this app's own notification settings page — the one with the 允許通知 switch,
-     * 靜音通知, the 鎖定畫面 / 橫幅 checkboxes and the channel list. That single page covers
-     * both the permission and the banner, so the guide sends the user there.
+     * 開啟本 App 自己的通知設定頁 — 也就是有允許通知開關、靜音通知、
+     * 鎖定畫面／橫幅核取方塊與頻道清單的那一頁。這一頁同時涵蓋權限與橫幅，
+     * 所以引導會把使用者送到那裡。
      */
     fun openAppNotificationSettings(context: Context) {
         ensureChannel(context)
@@ -95,7 +95,7 @@ object Notifier {
             .onFailure { openChannelSettings(context) }
     }
 
-    /** Opens this app's settings page for the answers channel. */
+    /** 開啟本 App 設定頁中的答案通知頻道。 */
     fun openChannelSettings(context: Context) {
         ensureChannel(context)
         val intent = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
@@ -110,10 +110,10 @@ object Notifier {
     }
 
     /**
-     * The Settings app is a different package, so Android always gives it its own task. Left
-     * alone that task lingers in recents as a second 「設定」 entry and pressing back walks
-     * through the Settings stack instead of returning to CapAsk. Marking the launch as
-     * "no history, not in recents" makes back return straight to us.
+     * 設定 App 是另一個套件，所以 Android 一定會給它自己的 task。若不處理，
+     * 那個 task 會留在最近使用項目裡變成第二個「設定」項目，按返回還會走過
+     * 設定 App 的頁面堆疊，而不是回到 CapAsk。把這次啟動標記為
+     * 「no history, not in recents」就能讓返回直接回到我們。
      */
     private fun asOverlay(intent: Intent): Intent = intent.apply {
         addFlags(
@@ -123,7 +123,7 @@ object Notifier {
         )
     }
 
-    /** Opens the system Do Not Disturb page; falls back to the channel page if absent. */
+    /** 開啟系統的勿擾模式頁面；不存在時退回頻道頁面。 */
     fun openDndSettings(context: Context) {
         val intent = Intent("android.settings.ZEN_MODE_SETTINGS").apply {
             addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)

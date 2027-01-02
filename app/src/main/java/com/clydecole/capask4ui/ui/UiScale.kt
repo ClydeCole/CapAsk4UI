@@ -9,19 +9,19 @@ import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.unit.Density
 
 /**
- * The density after applying the 縮放 setting, computed once at the App root.
+ * 套用縮放設定後的 density，在 App 根層計算一次。
  *
- * `Dialog` and `Popup` windows create their own AndroidComposeView, whose built-in
- * `LocalDensity` shadows the activity root's override — so their content would stay at 100%.
- * Carrying the already-scaled density through this custom local survives into those windows;
- * [ScaledDensity] re-provides it as [LocalDensity] inside each dialog/popup wrapper.
+ * `Dialog` 與 `Popup` 視窗會建立自己的 AndroidComposeView，其內建的
+ * `LocalDensity` 會遮蔽 Activity 根層的覆寫 — 所以它們的內容會停在 100%。
+ * 透過這個自訂 local 帶入已縮放的 density，就能延續到那些視窗；
+ * [ScaledDensity] 會在每個對話框／彈出視窗包裝內重新提供為 [LocalDensity]。
  */
 internal val LocalScaledDensity = staticCompositionLocalOf<Density?> { null }
 
 /**
- * Re-applies the root's scaled density and chosen-language resources inside a dialog or popup
- * window. Those windows shadow both `LocalDensity` and `LocalResources`/`LocalConfiguration`
- * with their own context, so the custom locals carried from the root are re-provided here.
+ * 在對話框或彈出視窗內重新套用根層的縮放 density 與選定語言的資源。
+ * 那些視窗會用自己的 context 遮蔽 `LocalDensity` 與 `LocalResources`/`LocalConfiguration`，
+ * 所以從根層帶來的自訂 local 會在這裡重新提供。
  */
 @Composable
 internal fun ScaledDensity(content: @Composable () -> Unit) {

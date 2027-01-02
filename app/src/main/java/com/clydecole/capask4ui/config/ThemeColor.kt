@@ -1,10 +1,10 @@
 package com.clydecole.capask4ui.config
 
 /**
- * Button accent color picked on the 設定 → 外觀 → 主題色 card.
+ * 在「設定 → 外觀 → 主題色」卡片選擇的按鈕強調色。
  *
- * New colors can be added here; [com.clydecole.capask4ui.ui.CapAskTheme] maps each entry to
- * `primary` / `onPrimary` only, leaving the rest of the light/dark palette untouched.
+ * 新顏色可以加在這裡；[com.clydecole.capask4ui.ui.CapAskTheme] 只把每個項目對應到
+ * `primary` / `onPrimary`，淺色／深色其餘配色維持不變。
  */
 enum class ThemeColor {
     Default,

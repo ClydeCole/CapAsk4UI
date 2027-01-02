@@ -70,13 +70,13 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-/** Same top inset as 設定 / 日誌: the floating back circle lives above the content. */
+/** 與設定／日誌相同的上方內距：浮動返回圓鈕位於內容上方。 */
 private val UpdateBackInset = 16.dp + CircleButtonSize + 16.dp
 
-/** GitHub Releases page opened by 前往發布頁面. */
+/** 前往發布頁面所開啟的 GitHub Releases 頁面。 */
 private const val ReleasePageUrl = "https://github.com/ClydeCole/CapAsk4UI/releases"
 
-/** What the 更新 panel shows on its 檢查狀態 row. */
+/** 更新面板在檢查狀態列顯示的內容。 */
 internal sealed interface UpdateCheckStatus {
     data object Checking : UpdateCheckStatus
     data object UpToDate : UpdateCheckStatus
@@ -85,10 +85,10 @@ internal sealed interface UpdateCheckStatus {
 }
 
 /**
- * `更新` panel: a full-screen sibling of 設定, opened from the settings entry and rendered by
- * `MainActivity` with the same floating 返回 circle. [autoCheckStatus] is the startup check's
- * result; 檢查更新 runs a manual check, and once a new version is found the button turns into
- * 立即更新 which asks `MainActivity` to open the existing update prompt ([onOpenUpdatePrompt]).
+ * `更新` 面板：與設定同級的全螢幕頁面，從設定入口開啟，由 `MainActivity` 以相同的浮動返回
+ * 圓鈕繪製。[autoCheckStatus] 是啟動檢查的結果；檢查更新會執行手動檢查，
+ * 找到新版本後按鈕會變成立即更新，請 `MainActivity` 開啟既有的更新提示
+ * （[onOpenUpdatePrompt]）。
  */
 @Composable
 internal fun UpdateScreen(

@@ -18,7 +18,7 @@ internal sealed interface UpdateInstallResult {
     data object Failed : UpdateInstallResult
 }
 
-/** Hands the verified APK to the system package installer. */
+/** 把已驗證的 APK 交給系統套件安裝器。 */
 internal object UpdateInstaller {
 
     fun install(context: Context, apkFile: File): UpdateInstallResult {

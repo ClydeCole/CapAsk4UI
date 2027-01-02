@@ -5,7 +5,7 @@
     <string name="notification_channel_name">AI 答案</string>
     <string name="notification_channel_description">顯示 AI 回覆與錯誤訊息</string>
 
-    <!-- Actions and common status labels -->
+    <!-- 動作與通用狀態標籤 -->
     <string name="action_back">返回</string>
     <string name="action_settings">設定</string>
     <string name="action_cancel">取消</string>
@@ -25,7 +25,7 @@
     <string name="status_off">關閉</string>
     <string name="option_auto">自動</string>
 
-    <!-- Main screen -->
+    <!-- 主畫面 -->
     <string name="main_subtitle">音量鍵手勢 → 讀取螢幕 → AI → 通知</string>
     <string name="main_service_status">服務狀態</string>
     <string name="main_service_running">CapAsk 正在運行中</string>
@@ -41,7 +41,7 @@
     <string name="test_correct_notification">正確通知</string>
     <string name="test_incorrect_notification">不正確通知</string>
 
-    <!-- Onboarding -->
+    <!-- 首次引導 -->
     <string name="onboarding_language_title">選擇語言</string>
     <string name="onboarding_language_body">選擇介面語言，之後可以在設定裡隨時更改。</string>
     <string name="onboarding_previous">上一頁</string>
@@ -61,7 +61,7 @@
     <string name="license_read_full">閱讀完整條文</string>
     <string name="license_agree">我已閱讀並了解 Apache 2.0 授權條款</string>
 
-    <!-- AI settings -->
+    <!-- AI 設定 -->
     <string name="settings_ai">AI 設定</string>
     <string name="ai_fetch_models_failed">取得模型清單失敗</string>
     <string name="ai_key_section">API Key</string>
@@ -79,7 +79,7 @@
     <string name="label_endpoint">端點</string>
     <string name="label_key">金鑰</string>
 
-    <!-- Settings page -->
+    <!-- 設定頁 -->
     <string name="settings_title">設定</string>
     <string name="settings_key_bindings">按鍵綁定</string>
     <string name="settings_vibration">震動</string>
@@ -103,7 +103,7 @@
     <string name="vibration_summary_trigger">音量鍵 %1$d ms</string>
     <string name="vibration_summary_notification">通知 %1$d ms</string>
 
-    <!-- Key bindings -->
+    <!-- 按鍵綁定 -->
     <string name="key_bindings_description">啟用的按鍵會被攔截，系統音量不會跟著變；沒啟用的按鍵照常運作。</string>
     <string name="volume_up">音量 +</string>
     <string name="volume_down">音量 −</string>
@@ -115,7 +115,7 @@
     <string name="key_action_none_hint">空：只攔截按鍵、不做事。</string>
     <string name="double_press_interval">雙擊間隔</string>
 
-    <!-- Vibration -->
+    <!-- 震動 -->
     <string name="vibration_preview_option_1">選擇1</string>
     <string name="vibration_preview_option_2">選擇2</string>
     <string name="vibration_preview_option_3">選擇3</string>
@@ -127,7 +127,7 @@
     <string name="vibration_notification">收到通知震動</string>
     <string name="vibration_duration">震動時長</string>
 
-    <!-- Logs -->
+    <!-- 日誌 -->
     <string name="logs_title">日誌</string>
     <string name="logs_local_storage">本機儲存</string>
     <string name="logs_delete_history_title">刪除用戶日誌？</string>
@@ -175,7 +175,7 @@
     <string name="logs_share_subject">CapAsk4UI 診斷日誌</string>
     <string name="logs_share_chooser">分享診斷日誌</string>
 
-    <!-- Notifications and error messages -->
+    <!-- 通知與錯誤訊息 -->
     <string name="notify_error_title">CapAsk 錯誤</string>
     <string name="error_no_screen_text">未取得螢幕文字</string>
     <string name="ai_error_locked">此版本沒有內建 API Key，請聯絡提供者。</string>
@@ -203,7 +203,7 @@
     <string name="capture_error_internal">系統截圖失敗，請再按一次。</string>
     <string name="capture_error_code">系統截圖失敗（錯誤 %1$d）。</string>
 
-    <!-- Update -->
+    <!-- 更新 -->
     <string name="update_page_title">更新</string>
     <string name="update_status_title">版本狀態</string>
     <string name="update_current_version">目前版本</string>

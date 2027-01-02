@@ -7,10 +7,10 @@ import android.os.Build
 import java.io.File
 import java.security.MessageDigest
 
-/** Integrity checks for a downloaded update APK. */
+/** 下載更新 APK 的完整性檢查。 */
 internal object ApkVerifier {
 
-    /** Lowercase hex SHA-256 of [file], or null if it cannot be read. */
+    /** [file] 的小寫十六進位 SHA-256；無法讀取時為 null。 */
     fun sha256(file: File): String? = try {
         val digest = MessageDigest.getInstance("SHA-256")
         file.inputStream().use { input ->
@@ -28,7 +28,7 @@ internal object ApkVerifier {
         null
     }
 
-    /** True when the APK's package name and signer match the currently installed app. */
+    /** APK 的套件名稱與簽章者符合目前安裝的 App 時為 true。 */
     fun matchesInstalledApp(context: Context, apkFile: File): Boolean {
         if (!apkFile.isFile) return false
         val pm = context.packageManager
@@ -49,7 +49,7 @@ internal object ApkVerifier {
         return archiveDigest.contentEquals(ownDigest)
     }
 
-    /** Version code inside the APK archive, or null if it cannot be read. */
+    /** APK 封存檔內的 versionCode；無法讀取時為 null。 */
     fun versionCode(context: Context, apkFile: File): Long? {
         if (!apkFile.isFile) return null
         val pm = context.packageManager

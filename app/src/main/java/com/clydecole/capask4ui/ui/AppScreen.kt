@@ -47,10 +47,10 @@ import com.clydecole.capask4ui.config.SettingsStore
 private const val RunningTitleMillis = 240
 
 /**
- * The main screen.
+ * 主畫面。
  *
- * @param resumeSignal changes every time the activity resumes, which collapses the
- *   test-notification buttons back into one after the user returns from system settings.
+ * @param resumeSignal 每次 Activity onResume 都會變，讓使用者從系統設定回來後，
+ *   測試通知按鈕會收合回一顆。
  */
 @Composable
 fun CapAskScreen(
@@ -66,7 +66,7 @@ fun CapAskScreen(
         val colors = LocalCapAskColors.current
         var testExpanded by remember { mutableStateOf(false) }
 
-        // Coming back from system settings always merges the two buttons again.
+        // 從系統設定回來時，兩顆按鈕一律再次合併。
         LaunchedEffect(resumeSignal) { testExpanded = false }
 
         Box(
@@ -74,7 +74,7 @@ fun CapAskScreen(
                 .fillMaxSize()
                 .background(colors.background),
         ) {
-            // Soft glow behind the header, like the reference design.
+            // 標題後方的柔和光暈，與參考設計一致。
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -89,8 +89,8 @@ fun CapAskScreen(
             Column(
                 modifier = Modifier
                     .fillMaxSize()
-                    // The background and glow stay full-bleed; only the content is pushed
-                    // below the status bar so nothing readable sits under the icons.
+                    // 背景與光暈維持滿版；只有內容被推到
+                    // 狀態列下方，避免可讀內容落在圖示底下。
                     .statusBarsPadding()
                     .verticalScroll(rememberScrollState())
                     .padding(horizontal = 20.dp, vertical = 24.dp),
@@ -127,9 +127,9 @@ fun CapAskScreen(
                     )
                 }
 
-                // Both switches on = the service really is live, so the card stops reading
-                // 「服務狀態」 and says so. Cross-fade + a slight scale so the retitle is not a
-                // silent swap; the rows below stay put either way.
+                // 兩個開關都開 = 服務真的在運作，所以卡片不再顯示
+                // 「服務狀態」而是直接說明了。用交叉淡入 + 輕微縮放讓換字不是
+                // 無聲替換；不論如何，下方列的位置不變。
                 val running = accessibilityEnabled && notificationsEnabled
                 SectionCard(
                     title = stringResource(R.string.main_service_status),
@@ -185,29 +185,29 @@ fun CapAskScreen(
 
                 TestNotificationSwitch(
                     expanded = testExpanded,
-                    // Send first, then split: the two buttons are the question
-                    // "did the banner show?", so a notification must already exist.
+                    // 先送出再分岔：兩顆按鈕問的是
+                    // 「橫幅有沒有出現？」，所以通知必須已經存在。
                     onExpand = {
                         testExpanded = true
                         onTestNotification()
                     },
                     onCorrect = {
-                        // Only merges back; the notification was already sent on expand.
+                        // 只會合併回來；展開時通知已經送出了。
                         testExpanded = false
                     },
                     onIncorrect = {
-                        // Opens the system notification settings; resumed -> merged again.
+                        // 開啟系統通知設定；onResume 後再次合併。
                         onNotificationClick()
                     },
                 )
 
-                // A managed build keeps the endpoint / model / key inside the APK (see
-                // AppConfig.aiLocked), so the whole card would only leak them.
+                // 受管版本把端點／模型／key 放在 APK 內（見
+                // AppConfig.aiLocked），顯示整張卡片只會把它們洩漏出去。
                 if (!AppConfig.aiLocked) {
-                    // The card edits the AI settings in place: tapping it pops the same fields
-                    // the settings screen shows, instead of walking the user to another screen.
-                    // The state is read once: this screen is rebuilt whenever the settings
-                    // screen closes, so stored values are already fresh.
+                    // 卡片就地編輯 AI 設定：點它會彈出與設定頁相同的欄位，
+                    // 不必把使用者帶到另一個畫面。
+                    // 狀態只讀一次：設定頁關閉時這個畫面會重建，
+                    // 所以儲存的值已經是最新的。
                     val ai = remember {
                         AiSettingsState(AppConfig.apiKey, AppConfig.baseUrl, AppConfig.model)
                     }
